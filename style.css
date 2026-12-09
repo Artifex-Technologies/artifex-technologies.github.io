@@ -1,3 +1,5 @@
+@font-face{font-family:"Atkinson Hyperlegible";src:url("/fonts/AtkinsonHyperlegible-Regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Atkinson Hyperlegible";src:url("/fonts/AtkinsonHyperlegible-Bold.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
 :root{--bg:#000000;--panel:#1b1233;--line:#33264f;--text:#e9e4f5;--dim:#a99fc4;--accent:#8b6cff;--accent2:#d36b7f}
 *{box-sizing:border-box}
 html{color-scheme:dark}
@@ -12,7 +14,7 @@ h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.15;margin:0 0 1rem}
 h1 span{color:var(--accent)}
 .lead{color:var(--dim);max-width:42rem;font-size:1.15rem}
 .btns{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:1.8rem}
-.btn{display:inline-block;padding:.65rem 1.2rem;border-radius:8px;border:1px solid var(--accent);font-weight:600}
+.btn{display:inline-block;padding:.65rem 1.2rem;border-radius:8px;border:1px solid var(--accent);font-weight:700}
 .btn.main{background:var(--accent);color:#fff}.btn:hover{text-decoration:none;filter:brightness(1.1)}
 h2{font-size:1.5rem;margin:3rem 0 1rem}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(17rem,1fr));gap:1rem}
