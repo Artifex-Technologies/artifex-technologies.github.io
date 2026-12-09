@@ -19,7 +19,7 @@ nav .links{display:flex;gap:1.5rem}
 .menu .drop{position:absolute;right:0;top:calc(100% + .5rem);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:.4rem;min-width:12rem;display:flex;flex-direction:column;z-index:10}
 .menu .drop a{padding:.6rem .8rem;border-radius:8px}
 .menu .drop a:hover{background:var(--line);text-decoration:none}
-@media (max-width:40rem){nav .links{display:none}.menu{display:block}nav{flex-wrap:nowrap}nav .brand .word{width:clamp(150px,52vw,230px);height:auto}nav .brand img:first-child{width:36px;height:auto}}
+@media (max-width:40rem){nav .links{display:none}.menu{display:block}nav{flex-wrap:nowrap}nav .brand .word{width:130px;height:auto}nav .brand img:first-child{width:36px;height:auto}}
 .hero{padding:4rem 0 3rem;display:grid;grid-template-columns:15rem 1fr;gap:3rem;align-items:center}
 .hero .logo{width:100%;height:auto}
 @media (max-width:48rem){.hero{grid-template-columns:1fr;gap:1.5rem;padding-top:2.5rem}.hero .logo{display:none}}
