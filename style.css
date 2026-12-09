@@ -8,8 +8,21 @@ a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}a:f
 .wrap{max-width:62rem;margin:0 auto;padding:0 1.5rem}
 header{border-bottom:1px solid var(--line)}
 nav{display:flex;gap:1.5rem;align-items:center;padding:1rem 0;flex-wrap:wrap}
-nav .brand{font-weight:700;color:var(--text);margin-right:auto;font-size:1.1rem}
-.hero{padding:4.5rem 0 3rem}
+nav .brand{font-weight:700;color:var(--text);margin-right:auto;font-size:1.1rem;display:flex;align-items:center;gap:.6rem}
+nav .brand img{display:block}
+nav .links{display:flex;gap:1.5rem}
+.menu{display:none;position:relative}
+.menu summary{list-style:none;cursor:pointer;width:2.6rem;height:2.6rem;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:0 .55rem;border:1px solid var(--line);border-radius:8px}
+.menu summary::-webkit-details-marker{display:none}
+.menu summary span{display:block;height:2px;background:var(--text);border-radius:2px}
+.menu[open] summary{border-color:var(--accent)}
+.menu .drop{position:absolute;right:0;top:calc(100% + .5rem);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:.4rem;min-width:12rem;display:flex;flex-direction:column;z-index:10}
+.menu .drop a{padding:.6rem .8rem;border-radius:8px}
+.menu .drop a:hover{background:var(--line);text-decoration:none}
+@media (max-width:40rem){nav .links{display:none}.menu{display:block}nav{flex-wrap:nowrap}nav .brand{font-size:1rem}}
+.hero{padding:4rem 0 3rem;display:grid;grid-template-columns:15rem 1fr;gap:3rem;align-items:center}
+.hero .logo{width:100%;height:auto}
+@media (max-width:48rem){.hero{grid-template-columns:1fr;gap:1.5rem;padding-top:2.5rem}.hero .logo{width:11rem}}
 h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.15;margin:0 0 1rem}
 h1 span{color:var(--accent)}
 .lead{color:var(--dim);max-width:42rem;font-size:1.15rem}
