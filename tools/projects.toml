@@ -21,3 +21,116 @@
 # .png) names its images, so it must be unique within one project. An optional alt = "..." replaces the caption as the
 # image's alt text. An optional crop = [x, y, w, h] cuts one window out of the picture (its corners rounded, transparent),
 # so a shot of an app shows the app alone; after changing a crop, build with --force.
+
+[[project]]
+slug = "yggdrasil"
+name = "Yggdrasil"
+repo = "Yggdrasil"
+line = "Labyrinth's desktop, in Rust, with its own Wayland compositor built on Smithay."
+text = "Yggdrasil is a desktop environment written in Rust, and the desktop of Labyrinth OS. It runs on its own compositor, built on Smithay, with its own top bar, dock or taskbar, Settings, file manager, app store, lock and login screens, password box and installer. Every program and helper of the desktop is Rust."
+
+[[project.section]]
+id = "desktop"
+title = "The desktop"
+shots = [
+  { src = "Yggdrasil/assets/screenshots/desktop.png", caption = "The desktop: the top bar, the dock, and notification pop-ups at the bottom right" },
+  { src = "Yggdrasil/assets/screenshots/start-menu.png", caption = "The start menu: pinned apps, every app, search, and your name with the power choices" },
+  { src = "Yggdrasil/assets/screenshots/taskbar-left-start.png", caption = "The taskbar on the left, with the start menu open" },
+  { src = "Yggdrasil/assets/screenshots/taskbar-menu.png", caption = "The taskbar's menu" },
+  { src = "Yggdrasil/assets/screenshots/quick-settings.png", caption = "Quick settings" },
+  { src = "Yggdrasil/assets/screenshots/quick-settings-wifi.png", caption = "Quick settings, the Wi-Fi page (made-up networks)" },
+  { src = "Yggdrasil/assets/screenshots/notification-centre.png", caption = "The notification centre over a bottom taskbar, Do not disturb on" },
+  { src = "Yggdrasil/assets/screenshots/calendar.png", caption = "The calendar, opened from the date in the top bar" },
+  { src = "Yggdrasil/assets/screenshots/fylgja-stats.png", caption = "Fylgja, the notch: processor, graphics card, memory, disk, network and the busiest apps" },
+  { src = "Yggdrasil/assets/screenshots/fylgja-notifications.png", caption = "Fylgja: the notification history" },
+  { src = "Yggdrasil/assets/screenshots/agents.png", caption = "The Agents card in the top bar, with made-up agents" },
+  { src = "Yggdrasil/assets/screenshots/lock-screen.png", caption = "The lock screen, in the Split design" },
+  { src = "Yggdrasil/assets/screenshots/safe-mode.png", caption = "Safe Mode: the kept desktop with its menu" },
+]
+
+[[project.section]]
+id = "apps"
+title = "Apps"
+shots = [
+  { src = "Yggdrasil/assets/screenshots/minos-explorer.png", caption = "Minos, the file manager: tabs, places and details", crop = [359, 135, 1202, 762] },
+  { src = "Yggdrasil/assets/screenshots/minos-privacy-menu.png", caption = "Minos: right-click, Scrub location sounds and Remove hidden info", crop = [359, 135, 1202, 762] },
+  { src = "Yggdrasil/assets/screenshots/minos-settings.png", caption = "Minos's own settings", crop = [359, 135, 1202, 762] },
+  { src = "Yggdrasil/assets/screenshots/marketplace.png", caption = "Agora, the app store", crop = [369, 135, 1182, 762] },
+  { src = "Yggdrasil/assets/screenshots/taskmanager-processes.png", caption = "The Task Manager: Processes", crop = [409, 155, 1102, 722] },
+  { src = "Yggdrasil/assets/screenshots/taskmanager.png", caption = "The Task Manager: Performance, a graphics card's page", crop = [409, 155, 1102, 722] },
+  { src = "Yggdrasil/assets/screenshots/events.png", caption = "The Event Viewer: the System log (made-up entries)", crop = [369, 135, 1182, 762] },
+  { src = "Yggdrasil/assets/screenshots/events-security.png", caption = "The Event Viewer: Security, an entry's details open", crop = [369, 135, 1182, 762] },
+  { src = "Yggdrasil/assets/screenshots/events-setup-light.png", caption = "The Event Viewer: Setup, in the light style", crop = [369, 135, 1182, 762] },
+  { src = "Yggdrasil/assets/screenshots/notes.png", caption = "Notes, finding and replacing", crop = [499, 195, 922, 642] },
+  { src = "Yggdrasil/assets/screenshots/notes-light.png", caption = "Notes in the light style", crop = [499, 195, 922, 642] },
+  { src = "Yggdrasil/assets/screenshots/calculator.png", caption = "The calculator", crop = [759, 195, 402, 642] },
+  { src = "Yggdrasil/assets/screenshots/sarina.png", caption = "Sarina's window: a run waiting on an approval card before a command", crop = [409, 145, 1102, 742] },
+]
+
+[[project.section]]
+id = "look"
+title = "Settings: look and feel"
+shots = [
+  { src = "Yggdrasil/assets/screenshots/settings-appearance.png", caption = "Settings > Appearance: light or dark, the accent colour, the layout", crop = [429, 155, 1062, 722] },
+  { src = "Yggdrasil/assets/screenshots/settings-appearance-dock.png", caption = "Settings > Appearance > Top bar and dock", crop = [429, 155, 1062, 722] },
+  { src = "Yggdrasil/assets/screenshots/settings-appearance-taskbar-windows.png", caption = "Settings > Appearance > Taskbar, with the taskbar at the bottom", crop = [429, 155, 1062, 722] },
+  { src = "Yggdrasil/assets/screenshots/settings-font.png", caption = "Settings > Appearance > Fonts", crop = [429, 155, 1062, 722] },
+  { src = "Yggdrasil/assets/screenshots/settings-font-text.png", caption = "Settings > Appearance > Fonts > Text", crop = [429, 155, 1062, 722] },
+  { src = "Yggdrasil/assets/screenshots/settings-fonts-installed.png", caption = "Settings > Appearance > Fonts, the installed fonts", crop = [429, 155, 1062, 722] },
+  { src = "Yggdrasil/assets/screenshots/settings-lock-screen-designs.png", caption = "Settings > Appearance > Lock screen: the designs", crop = [429, 155, 1062, 722] },
+  { src = "Yggdrasil/assets/screenshots/settings-wallpaper.png", caption = "Settings > Appearance > Wallpaper", crop = [429, 155, 1062, 722] },
+  { src = "Yggdrasil/assets/screenshots/settings-accessibility.png", caption = "Settings > Accessibility", crop = [429, 155, 1062, 722] },
+]
+
+[[project.section]]
+id = "devices"
+title = "Settings: connections and devices"
+shots = [
+  { src = "Yggdrasil/assets/screenshots/settings-network.png", caption = "Settings > Wi-Fi & Network (made-up networks)", crop = [429, 155, 1062, 722] },
+  { src = "Yggdrasil/assets/screenshots/settings-network-heimdall.png", caption = "Settings > Wi-Fi & Network, one network's page", crop = [429, 155, 1062, 722] },
+  { src = "Yggdrasil/assets/screenshots/settings-bluetooth.png", caption = "Settings > Bluetooth", crop = [429, 155, 1062, 722] },
+  { src = "Yggdrasil/assets/screenshots/settings-vpn.png", caption = "Settings > VPN", crop = [429, 155, 1062, 722] },
+  { src = "Yggdrasil/assets/screenshots/settings-displays.png", caption = "Settings > Displays", crop = [429, 155, 1062, 722] },
+  { src = "Yggdrasil/assets/screenshots/settings-sound.png", caption = "Settings > Sound", crop = [429, 155, 1062, 722] },
+  { src = "Yggdrasil/assets/screenshots/settings-peripherals-mouse.png", caption = "Settings > Peripherals > Mouse", crop = [429, 155, 1062, 722] },
+  { src = "Yggdrasil/assets/screenshots/settings-peripherals-keyboard.png", caption = "Settings > Peripherals > Keyboard", crop = [429, 155, 1062, 722] },
+  { src = "Yggdrasil/assets/screenshots/settings-peripherals-lighting.png", caption = "Settings > Peripherals > Lighting", crop = [429, 155, 1062, 722] },
+  { src = "Yggdrasil/assets/screenshots/settings-camera.png", caption = "Settings > Peripherals > Camera", crop = [429, 155, 1062, 722] },
+  { src = "Yggdrasil/assets/screenshots/settings-microphone.png", caption = "Settings > Peripherals > Microphone", crop = [429, 155, 1062, 722] },
+  { src = "Yggdrasil/assets/screenshots/settings-printers.png", caption = "Settings > Printers", crop = [429, 155, 1062, 722] },
+]
+
+[[project.section]]
+id = "system"
+title = "Settings: system"
+shots = [
+  { src = "Yggdrasil/assets/screenshots/settings-general.png", caption = "Settings > General", crop = [429, 155, 1062, 722] },
+  { src = "Yggdrasil/assets/screenshots/settings-about.png", caption = "Settings > About (a made-up computer)", crop = [429, 155, 1062, 722] },
+  { src = "Yggdrasil/assets/screenshots/settings-software-update.png", caption = "Settings > General > Software Update", crop = [429, 155, 1062, 722] },
+  { src = "Yggdrasil/assets/screenshots/settings-software-update-history.png", caption = "Settings > Software Update > Update History", crop = [429, 155, 1062, 722] },
+  { src = "Yggdrasil/assets/screenshots/settings-storage.png", caption = "Settings > General > Storage", crop = [429, 155, 1062, 722] },
+  { src = "Yggdrasil/assets/screenshots/settings-language.png", caption = "Settings > General > Language & Region", crop = [429, 155, 1062, 722] },
+  { src = "Yggdrasil/assets/screenshots/settings-date-time.png", caption = "Settings > Date & Time", crop = [429, 155, 1062, 722] },
+  { src = "Yggdrasil/assets/screenshots/settings-power.png", caption = "Settings > Power, on a desktop", crop = [429, 155, 1062, 722] },
+  { src = "Yggdrasil/assets/screenshots/settings-battery.png", caption = "Settings > Battery, on a laptop", crop = [429, 155, 1062, 722] },
+  { src = "Yggdrasil/assets/screenshots/settings-cooling-curves.png", caption = "Settings > Power > Cooling, a fan's curves", crop = [429, 155, 1062, 722] },
+  { src = "Yggdrasil/assets/screenshots/settings-apps-list.png", caption = "Settings > Apps", crop = [429, 155, 1062, 722] },
+  { src = "Yggdrasil/assets/screenshots/settings-default-apps.png", caption = "Settings > Apps > Default Apps", crop = [429, 155, 1062, 722] },
+  { src = "Yggdrasil/assets/screenshots/settings-games.png", caption = "Settings > Games", crop = [429, 155, 1062, 722] },
+  { src = "Yggdrasil/assets/screenshots/settings-cloud-drives.png", caption = "Settings > Cloud Storage", crop = [429, 155, 1062, 722] },
+  { src = "Yggdrasil/assets/screenshots/settings-assistant.png", caption = "Settings > Sarina", crop = [429, 155, 1062, 722] },
+  { src = "Yggdrasil/assets/screenshots/settings-tools.png", caption = "Settings > Tools", crop = [429, 155, 1062, 722] },
+  { src = "Yggdrasil/assets/screenshots/settings-users.png", caption = "Settings > Users", crop = [429, 155, 1062, 722] },
+  { src = "Yggdrasil/assets/screenshots/settings-restore.png", caption = "Settings > Restore points", crop = [429, 155, 1062, 722] },
+]
+
+[[project.section]]
+id = "security"
+title = "Settings: security"
+shots = [
+  { src = "Yggdrasil/assets/screenshots/settings-security.png", caption = "Settings > Security", crop = [429, 155, 1062, 722] },
+  { src = "Yggdrasil/assets/screenshots/settings-security-privacy.png", caption = "Settings > Security > Privacy", crop = [429, 155, 1062, 722] },
+  { src = "Yggdrasil/assets/screenshots/settings-distress.png", caption = "Settings > Security > Distress password, the settings", crop = [429, 155, 1062, 722] },
+  { src = "Yggdrasil/assets/screenshots/settings-distress-warning.png", caption = "Settings > Security > Distress password, saving Section 2", crop = [429, 155, 1062, 722] },
+  { src = "Yggdrasil/assets/screenshots/settings-firewall.png", caption = "Settings > Firewall", crop = [429, 155, 1062, 722] },
+]
