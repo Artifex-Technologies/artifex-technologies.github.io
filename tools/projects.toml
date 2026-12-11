@@ -169,3 +169,21 @@ shots = [
   { src = "Yggdrasil/assets/screenshots/installer-account.png", caption = "Your account (a made-up one)", crop = [409, 205, 1102, 622] },
   { src = "Yggdrasil/assets/screenshots/installer-summary-beside.png", caption = "Ready to install: the summary, installing beside Windows", crop = [409, 205, 1102, 622] },
 ]
+
+[[project]]
+slug = "daedalus-cad"
+name = "Daedalus CAD"
+repo = "Daedalus_CAD"
+line = "SketchUp-style CAD for Linux."
+text = "A SketchUp-style modeler in Rust, built from first principles, with no code derived from other applications. It aims to be one multi-purpose CAD tool: 3D modeling for buildings and layouts, top-down 2D drafting, and mechanical part design including sheet metal, with SketchUp's tools and controls as the model for how it is used."
+icon = "Daedalus_CAD/docs/icon.svg"
+
+[[project.section]]
+id = "models"
+title = "Screenshots"
+shots = [
+  { src = "Daedalus_CAD/docs/images/house.png", caption = "A house and a shed: painted walls and roof, windows and a door cut into the walls, a dimension and a text label", crop = [279, 75, 1362, 902] },
+  { src = "Daedalus_CAD/docs/images/textured.png", caption = "The same house in brick with a tiled roof, in the Shaded with Textures style", crop = [279, 75, 1362, 902] },
+  { src = "Daedalus_CAD/docs/images/section.png", caption = "A section plane cutting away the house's front half, looking into the rooms", crop = [279, 75, 1362, 902] },
+  { src = "Daedalus_CAD/docs/images/sketchup-import.png", caption = "A two-part house modelled in SketchUp, opened in Daedalus with its walls, rooms and roof", crop = [279, 75, 1362, 902] },
+]
