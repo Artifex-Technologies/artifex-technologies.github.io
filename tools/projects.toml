@@ -225,3 +225,19 @@ shots = [
   { src = "Yggdrasil/assets/screenshots/settings-security.png", caption = "Settings > Security: Heimdall's status at the top, then the password logs, the distress password and Limbo", crop = [429, 155, 1062, 722] },
   { src = "Yggdrasil/assets/screenshots/settings-network-heimdall.png", caption = "A network's page in Settings, with Heimdall's choices for that network (made-up network)", crop = [429, 155, 1062, 722] },
 ]
+
+[[project]]
+slug = "sarina"
+name = "Sarina"
+repo = "Sarina"
+line = "A local AI assistant that runs on your own computer."
+text = "Sarina is a local AI assistant for Labyrinth OS and LykanOS. It talks to any OpenAI-compatible model server (Ollama by default), calls tools, keeps sessions and notes on disk, answers by voice and text, and helps troubleshoot the computer. Sarina is optional: on Labyrinth OS it is installed from Agora, the app store, never forced on anyone."
+icon = "Sarina/docs/icon.svg"
+
+[[project.section]]
+id = "window"
+title = "Screenshots"
+shots = [
+  { src = "Yggdrasil/assets/screenshots/sarina.png", caption = "Sarina's window: a run waiting on an approval card before a command", crop = [409, 145, 1102, 742] },
+  { src = "Yggdrasil/assets/screenshots/settings-assistant.png", caption = "Settings > Sarina: spoken answers, the voice, and the agents it wrote", crop = [429, 155, 1062, 722] },
+]
