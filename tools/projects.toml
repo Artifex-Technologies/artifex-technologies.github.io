@@ -187,3 +187,25 @@ shots = [
   { src = "Daedalus_CAD/docs/images/section.png", caption = "A section plane cutting away the house's front half, looking into the rooms", crop = [279, 75, 1362, 902] },
   { src = "Daedalus_CAD/docs/images/sketchup-import.png", caption = "A two-part house modelled in SketchUp, opened in Daedalus with its walls, rooms and roof", crop = [279, 75, 1362, 902] },
 ]
+
+[[project]]
+slug = "icarus"
+name = "Icarus"
+repo = "Icarus"
+line = "Vehicle diagnostics, testing and tuning for Linux."
+text = "A vehicle tuning, learning and diagnostics tool for Linux, for engine, transmission and other control modules (ECU, ECM, PCM, TCM). I'm building it to learn vehicle electronics hands-on while I build off-road vehicles. Nothing from a real vehicle is ever in the repository: the screenshots show a simulated truck and a made-up demo engine."
+icon = "Icarus/packaging/icons/icarus.svg"
+get = { label = "Install", href = "https://github.com/Artifex-Technologies/Icarus#install" }
+
+[[project.section]]
+id = "app"
+title = "Screenshots"
+shots = [
+  { src = "Icarus/docs/screenshots/vehicle.png", caption = "Vehicle: identity, codes explained with look-up and parts links, freeze frame, readiness (a simulated truck)" },
+  { src = "Icarus/docs/screenshots/modules.png", caption = "Modules: every module's identity and codes, dealer-tool style" },
+  { src = "Icarus/docs/screenshots/live.png", caption = "Live data: values with what they mean, drawn as they change" },
+  { src = "Icarus/docs/screenshots/tests.png", caption = "Tests: actuator tests, hold to run" },
+  { src = "Icarus/docs/screenshots/bus.png", caption = "Bus: every ID and changing byte, and another tool's tests learned" },
+  { src = "Icarus/docs/screenshots/maps.png", caption = "Maps: a fuel table, with the cells another image changed outlined" },
+  { src = "Icarus/docs/screenshots/tools.png", caption = "Tools: tires and gears, and the speedometer check" },
+]
