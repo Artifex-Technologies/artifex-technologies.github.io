@@ -1,0 +1,22 @@
+# The project pages: tools/build.py turns each [[project]] below into projects/<slug>/index.html and points its card on
+# the landing page at that page. Projects not listed here keep their card as it is.
+#
+# [[project]]
+# slug = "example"                  # lowercase; the page is /projects/example/
+# name = "Example"                  # exactly as in the card's <h3> on the landing page
+# repo = "Example_Repo"             # github.com/Artifex-Technologies/<repo>
+# line = "One line, as on the card."
+# text = "Two or three plain sentences from the README."
+# icon = "Example_Repo/docs/icon.svg"   # optional; an SVG is copied, a PNG is scaled to 256 wide
+# get = { label = "Download", href = "https://github.com/Artifex-Technologies/Example_Repo#download" }   # optional
+#
+# [[project.section]]               # optional; one screenshot viewer each, in this order
+# id = "desktop"                    # unique on the page; the slides are desktop-1, desktop-2, ...
+# title = "The desktop"
+# shots = [
+#   { src = "Example_Repo/assets/screenshots/desktop.png", caption = "What the picture shows" },
+# ]
+#
+# icon and src are paths inside a folder of repository checkouts, given to build.py as --src. A shot's file name (without
+# .png) names its images, so it must be unique within one project. An optional alt = "..." replaces the caption as the
+# image's alt text.
