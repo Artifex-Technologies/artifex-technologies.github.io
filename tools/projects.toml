@@ -134,3 +134,38 @@ shots = [
   { src = "Yggdrasil/assets/screenshots/settings-distress-warning.png", caption = "Settings > Security > Distress password, saving Section 2", crop = [429, 155, 1062, 722] },
   { src = "Yggdrasil/assets/screenshots/settings-firewall.png", caption = "Settings > Firewall", crop = [429, 155, 1062, 722] },
 ]
+
+[[project]]
+slug = "labyrinth-os"
+name = "Labyrinth OS"
+repo = "Labyrinth_OS"
+line = "A Linux distro for everyday use and gaming, with privacy built in."
+text = "Labyrinth OS is a privacy- and security-first Linux distribution based on CachyOS, made for everyday use and for games. Its desktop is Yggdrasil, written in Rust on its own compositor, and it comes with the Artifex apps: Heimdall watches the computer, Limbo runs untrusted things in disposable virtual machines, and Sarina is an optional local AI assistant."
+icon = "Labyrinth_OS/assets/logo/labyrinth-tile.svg"
+get = { label = "Download", href = "https://github.com/Artifex-Technologies/Labyrinth_OS#download" }
+
+[[project.section]]
+id = "start"
+title = "Starting up"
+shots = [
+  { src = "Labyrinth_OS/assets/screenshots/boot-menu.png", caption = "The boot menu: Labyrinth Linux, its advanced options, and the firmware's own entries" },
+  { src = "Yggdrasil/assets/screenshots/desktop.png", caption = "The desktop: the top bar, the dock, and notification pop-ups at the bottom right" },
+]
+
+[[project.section]]
+id = "installer"
+title = "The installer"
+shots = [
+  { src = "Yggdrasil/assets/screenshots/installer-welcome.png", caption = "Welcome: the language", crop = [409, 205, 1102, 622] },
+  { src = "Yggdrasil/assets/screenshots/installer-keyboard.png", caption = "Keyboard: the layout, with a box to try it", crop = [409, 205, 1102, 622] },
+  { src = "Yggdrasil/assets/screenshots/installer-timezone.png", caption = "Time zone: click the map or type a city", crop = [409, 205, 1102, 622] },
+  { src = "Yggdrasil/assets/screenshots/installer-network.png", caption = "Network (made-up networks)", crop = [409, 205, 1102, 622] },
+  { src = "Yggdrasil/assets/screenshots/installer-disk-beside.png", caption = "Where to install: beside Windows, with the disk encrypted", crop = [409, 205, 1102, 622] },
+  { src = "Yggdrasil/assets/screenshots/installer-disk-manual.png", caption = "Where to install: partitions by hand (sample disks)", crop = [409, 205, 1102, 622] },
+  { src = "Yggdrasil/assets/screenshots/installer-disk-erase.png", caption = "The question before the disk work starts", crop = [409, 205, 1102, 622] },
+  { src = "Yggdrasil/assets/screenshots/installer-appearance.png", caption = "Appearance: the layout and the font", crop = [409, 205, 1102, 622] },
+  { src = "Yggdrasil/assets/screenshots/installer-browsers.png", caption = "Browsers: pick one or more", crop = [409, 205, 1102, 622] },
+  { src = "Yggdrasil/assets/screenshots/installer-extras.png", caption = "AI and security: Sarina and Heimdall, both optional", crop = [409, 205, 1102, 622] },
+  { src = "Yggdrasil/assets/screenshots/installer-account.png", caption = "Your account (a made-up one)", crop = [409, 205, 1102, 622] },
+  { src = "Yggdrasil/assets/screenshots/installer-summary-beside.png", caption = "Ready to install: the summary, installing beside Windows", crop = [409, 205, 1102, 622] },
+]
