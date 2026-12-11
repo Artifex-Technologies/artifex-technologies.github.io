@@ -19,4 +19,5 @@
 #
 # icon and src are paths inside a folder of repository checkouts, given to build.py as --src. A shot's file name (without
 # .png) names its images, so it must be unique within one project. An optional alt = "..." replaces the caption as the
-# image's alt text.
+# image's alt text. An optional crop = [x, y, w, h] cuts one window out of the picture (its corners rounded, transparent),
+# so a shot of an app shows the app alone; after changing a crop, build with --force.

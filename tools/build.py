@@ -9,7 +9,9 @@ added one at a time.
     python3 tools/build.py --src ~/src        # ~/src holds a checkout of each repository, named as in the data file
     python3 tools/build.py                    # no conversion needed: pages and cards only
 
-Standard library only. Images go through cwebp, magick, vips or ffmpeg, whichever is found first.
+Standard library only. Images go through cwebp, magick, vips or ffmpeg, whichever is found first. A shot with a crop
+(one window cut out of a desktop picture, its rounded corners made transparent) needs magick, vips or ffmpeg; after
+changing a crop, run with --force so the pictures are made again.
 """
 
 import argparse
@@ -19,6 +21,7 @@ import shutil
 import struct
 import subprocess
 import sys
+import tempfile
 import tomllib
 from pathlib import Path
 
@@ -27,6 +30,7 @@ DATA = ROOT / "tools" / "projects.toml"
 GITHUB = "https://github.com/Artifex-Technologies/"
 FULL_W, THUMB_W, ICON_W = 1920, 320, 256
 FULL_Q, THUMB_Q = 80, 70
+CORNER = 11  # the radius of a Yggdrasil window's corners, in pixels; a shot's `radius` overrides it
 
 
 def esc(s):
@@ -59,14 +63,15 @@ def webp_size(path):
     sys.exit(f"{path}: unknown WebP kind {kind!r}")
 
 
-def tool():
-    for name in ("cwebp", "magick", "vips", "ffmpeg"):
+def tool(names=("cwebp", "magick", "vips", "ffmpeg")):
+    for name in names:
         if shutil.which(name):
             return name
-    sys.exit("no image converter: install cwebp (libwebp), magick (imagemagick), vips (libvips) or ffmpeg")
+    sys.exit(f"no image converter: install one of {', '.join(names)}")
 
 
 def run(cmd):
+    cmd = [str(c) for c in cmd]
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode != 0:
         sys.exit(f"{' '.join(map(str, cmd))} failed:\n{r.stderr}")
@@ -86,6 +91,38 @@ def to_webp(src, out, width, quality):
     else:
         run(["ffmpeg", "-loglevel", "error", "-y", "-i", src, "-vf", f"scale={w}:-1", "-c:v", "libwebp",
              "-quality", str(quality), "-map_metadata", "-1", out])
+
+
+def cut_window(src, crop, radius, tmp):
+    """The window at crop = [x, y, w, h] in src, as a PNG whose corners outside `radius` are transparent."""
+    x, y, w, h = (int(v) for v in crop)
+    sw, sh = png_size(src)
+    if x < 0 or y < 0 or w <= 2 * radius or h <= 2 * radius or x + w > sw or y + h > sh:
+        sys.exit(f"{src}: crop {crop} does not fit in {sw}x{sh}")
+    out = tmp / "window.png"
+    t = tool(("magick", "vips", "ffmpeg"))
+    if t == "magick":
+        run(["magick", src, "-crop", f"{w}x{h}+{x}+{y}", "+repage", "-alpha", "set", "(", "-size", f"{w}x{h}",
+             "xc:none", "-fill", "white", "-draw", f"roundrectangle 0,0 {w - 1},{h - 1} {radius},{radius}", ")",
+             "-compose", "DstIn", "-composite", out])
+    elif t == "vips":
+        mask = tmp / "mask.svg"
+        mask.write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}">'
+                        f'<rect width="{w}" height="{h}" rx="{radius}" ry="{radius}" fill="#fff"/></svg>')
+        run(["vips", "crop", src, tmp / "cut.v", x, y, w, h])
+        run(["vips", "extract_band", tmp / "cut.v", tmp / "rgb.v", "0", "--n", "3"])
+        run(["vips", "svgload", mask, tmp / "mask.v"])
+        run(["vips", "extract_band", tmp / "mask.v", tmp / "alpha.v", "3"])
+        run(["vips", "bandjoin", f"{tmp / 'rgb.v'} {tmp / 'alpha.v'}", out])
+    else:
+        r = radius
+        dx = f"max(max({r}-X-0.5,X+0.5-(W-{r})),0)"
+        dy = f"max(max({r}-Y-0.5,Y+0.5-(H-{r})),0)"
+        alpha = f"255*clip({r}+0.5-hypot({dx},{dy}),0,1)"
+        run(["ffmpeg", "-loglevel", "error", "-y", "-i", src, "-vf",
+             f"crop={w}:{h}:{x}:{y},format=rgba,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='{alpha}'",
+             "-frames:v", "1", out])
+    return out
 
 
 def png_icon(src, out):
@@ -138,11 +175,18 @@ def build_images(p, src_dir, force):
     keep = set()
     for sec in p.get("section", []):
         for s in sec["shots"]:
-            for suffix, width, q in (("", FULL_W, FULL_Q), ("-thumb", THUMB_W, THUMB_Q)):
-                dest = out / f"{stem(s['src'])}{suffix}.webp"
-                keep.add(dest.name)
-                if force or not dest.exists():
-                    to_webp(source(src_dir, s["src"]), dest, width, q)
+            dests = [(out / f"{stem(s['src'])}{suffix}.webp", width, q)
+                     for suffix, width, q in (("", FULL_W, FULL_Q), ("-thumb", THUMB_W, THUMB_Q))]
+            keep.update(d.name for d, _, _ in dests)
+            todo = [d for d in dests if force or not d[0].exists()]
+            if not todo:
+                continue
+            with tempfile.TemporaryDirectory() as tmp:
+                pic = source(src_dir, s["src"])
+                if s.get("crop"):
+                    pic = cut_window(pic, s["crop"], s.get("radius", CORNER), Path(tmp))
+                for dest, width, q in todo:
+                    to_webp(pic, dest, width, q)
     if p.get("icon"):
         dest = out / icon_name(p)
         keep.add(dest.name)
@@ -171,8 +215,8 @@ def viewer(p, sec):
         cap = esc(s["caption"])
         alt = esc(s.get("alt", s["caption"]))
         slides.append(
-            f'<figure class="slide" id="{sid}-{i}">'
-            f'<img src="img/{name}.webp" width="{fw}" height="{fh}" loading="lazy" decoding="async" alt="{alt}">'
+            f'<figure class="slide{" win" if s.get("crop") else ""}" id="{sid}-{i}">'
+            f'<div class="frame"><img src="img/{name}.webp" width="{fw}" height="{fh}" loading="lazy" decoding="async" alt="{alt}"></div>'
             f'<figcaption><span>{cap}</span><span class="nav"><span class="count">{i} of {n}</span>'
             f'<a href="img/{name}.webp">Full size</a></span></figcaption></figure>')
         thumbs.append(
