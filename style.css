@@ -52,8 +52,8 @@ footer{border-top:1px solid var(--line);margin-top:4rem;padding:2rem 0;color:var
 .strip{display:flex;gap:1rem;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;align-items:flex-start;border-radius:12px}
 .strip:focus-visible{outline:2px solid var(--accent2);outline-offset:3px}
 .slide{flex:0 0 100%;margin:0;scroll-snap-align:center;scroll-margin-top:6rem}
-.slide .frame{aspect-ratio:16/10;display:flex;align-items:center;justify-content:center}
-.slide img{display:block;width:auto;height:auto;max-width:100%;max-height:100%;border-radius:10px;box-shadow:0 0 0 1px var(--line)}
+.slide .frame{aspect-ratio:16/10;position:relative}
+.slide img{position:absolute;inset:0;margin:auto;display:block;width:auto;height:auto;max-width:100%;max-height:100%;border-radius:10px;box-shadow:0 0 0 1px var(--line)}
 .slide.win img{border-radius:11px;box-shadow:none}
 .slide figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.2rem 1rem;padding:.5rem .2rem 0;color:var(--dim);font-size:.95rem}
 .slide .nav{display:flex;gap:1rem;white-space:nowrap}
