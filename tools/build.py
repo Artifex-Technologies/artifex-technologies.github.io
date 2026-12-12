@@ -4,7 +4,11 @@
 For every project in the data file this writes projects/<slug>/index.html, converts its screenshots and icon into
 projects/<slug>/img/ (only those not there yet, unless --force), and points that project's card on the landing page at
 the new page with its icon. Projects that are not in the data file are left alone, cards included, so entries can be
-added one at a time.
+added one at a time. Once any project has a `category`, the landing page's project list is written from the data
+instead: one heading per category, in the order of CATEGORIES, each project's card under its own.
+
+When tools/apps.toml exists, this also writes applications/index.html (the apps that come with Labyrinth OS, and ours
+in Agora) and puts a wide card to it at the top of the Applications group.
 
     python3 tools/build.py --src ~/src        # ~/src holds a checkout of each repository, named as in the data file
     python3 tools/build.py                    # no conversion needed: pages and cards only
@@ -27,6 +31,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "tools" / "projects.toml"
+APPS = ROOT / "tools" / "apps.toml"
+CATEGORIES = ("Operating systems", "Desktop environment", "Local AI", "Applications", "Services")
 GITHUB = "https://github.com/Artifex-Technologies/"
 FULL_W, THUMB_W, ICON_W = 1920, 320, 256
 FULL_Q, THUMB_Q = 80, 70
@@ -231,19 +237,24 @@ def viewer(p, sec):
             "</section>")
 
 
+def top(title, line, head):
+    """A page's opening, up to and including <main>."""
+    return ['<!DOCTYPE html>', '<html lang="en">', '<head>', '<meta charset="utf-8">',
+            '<meta name="viewport" content="width=device-width,initial-scale=1">',
+            f'<title>{title} · Artifex Technologies</title>',
+            f'<meta name="description" content="{esc(line)}">',
+            '<meta name="theme-color" content="#000000">',
+            '<link rel="preload" href="/fonts/AtkinsonHyperlegible-Regular.woff2" as="font" type="font/woff2" crossorigin>',
+            '<link rel="stylesheet" href="/style.css">',
+            '<link rel="icon" type="image/png" href="/img/favicon.png">',
+            '<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">',
+            '</head>', '<body>', head, '<main class="wrap project">']
+
+
 def page(p, head, foot):
     name = esc(p["name"])
     sections = p.get("section", [])
-    out = ['<!DOCTYPE html>', '<html lang="en">', '<head>', '<meta charset="utf-8">',
-           '<meta name="viewport" content="width=device-width,initial-scale=1">',
-           f'<title>{name} · Artifex Technologies</title>',
-           f'<meta name="description" content="{esc(p["line"])}">',
-           '<meta name="theme-color" content="#000000">',
-           '<link rel="preload" href="/fonts/AtkinsonHyperlegible-Regular.woff2" as="font" type="font/woff2" crossorigin>',
-           '<link rel="stylesheet" href="/style.css">',
-           '<link rel="icon" type="image/png" href="/img/favicon.png">',
-           '<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">',
-           '</head>', '<body>', head, '<main class="wrap project">', '<section class="phead">']
+    out = top(name, p["line"], head) + ['<section class="phead">']
     if p.get("icon"):
         out.append(f'<img class="pico" src="img/{icon_name(p)}" width="96" height="96" alt="{name} icon">')
     out.append(f'<div><h1>{name}</h1><p class="lead">{esc(p["line"])}</p></div>')
@@ -259,6 +270,94 @@ def page(p, head, foot):
     for s in sections:
         out.append(viewer(p, s))
     out.append('<p class="back"><a href="/#projects">Back to all projects</a></p>')
+    out += ['</main>', foot, '</body>', '</html>', '']
+    return "\n".join(out)
+
+
+def anchor(text):
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+
+
+def card(p):
+    href = f'/projects/{p["slug"]}/'
+    tag = f'<span class="tag">{esc(p["tag"])}</span>' if p.get("tag") else ""
+    body = f'<h3>{esc(p["name"])}{tag}</h3><p>{esc(p["line"])}</p>'
+    if p.get("icon"):
+        ico = f'<img class="ico" src="/projects/{p["slug"]}/img/{icon_name(p)}" width="44" height="44" alt="">'
+        return f'<a class="card has-ico" href="{href}">{ico}{body}</a>'
+    return f'<a class="card" href="{href}">{body}</a>'
+
+
+APPS_CARD = ('<a class="card wide" href="/applications/"><h3>All applications</h3><p>What comes with Labyrinth OS, '
+             'and our apps in Agora, its app store.</p></a>')
+
+
+def grouped(index_html, projects, apps):
+    """The landing page with its project list written from the data, one heading per category."""
+    m = re.search(r'(<section id="projects">\n)(.*?)(</section>)', index_html, re.S)
+    names = {p["name"] for p in projects}
+    left = [n for n in re.findall(r"<h3>([^<]*)", m.group(2)) if n not in names and n != "All applications"]
+    if left:
+        sys.exit(f"cards on the landing page with no project in the data: {', '.join(left)}")
+    out = []
+    for c in CATEGORIES:
+        group = [card(p) for p in projects if p["category"] == c]
+        if c == "Applications" and apps:
+            group.insert(0, APPS_CARD)
+        if group:
+            out += [f'<h2 id="{anchor(c)}">{esc(c)}</h2>', '<div class="grid">', *group, '</div>']
+    return index_html[:m.start(2)] + "\n".join(out) + "\n" + index_html[m.end(2):]
+
+
+def included_card(a):
+    d, shot = ROOT / "projects" / "yggdrasil" / "img", esc(a["shot"])
+    w, h = webp_size(d / f'{a["shot"]}-thumb.webp')
+    fw, _ = webp_size(d / f'{a["shot"]}.webp')
+    src = f'/projects/yggdrasil/img/{shot}'
+    return (f'<a class="card app" href="/projects/yggdrasil/#{esc(a["at"])}"><span class="frame">'
+            f'<img src="{src}-thumb.webp" srcset="{src}-thumb.webp {w}w, {src}.webp {fw}w" '
+            f'sizes="(max-width:40rem) 90vw, 19rem" width="{w}" height="{h}" loading="lazy" '
+            f'decoding="async" alt="{esc(a.get("alt", a["name"]))}"></span>'
+            f'<h3>{esc(a["name"])}</h3><p>{esc(a["line"])}</p></a>')
+
+
+def agora_card(a, by_slug):
+    p = by_slug.get(a["slug"])
+    if p is None:
+        sys.exit(f'apps.toml: {a["slug"]} has no project page in projects.toml')
+    return card({**p, "line": a["line"], "tag": a.get("tag")})
+
+
+def applications(apps, projects, head, foot):
+    """applications/index.html: the Included list and the Agora list, as tabs when both have entries."""
+    by_slug = {p["slug"]: p for p in projects}
+    lists = [("included", "Included", apps.get("included_text", ""), [included_card(a) for a in apps.get("included", [])]),
+             ("agora", "Agora (App Store)", apps.get("agora_text", ""), [agora_card(a, by_slug) for a in apps.get("agora", [])])]
+    lists = [l for l in lists if l[3]]
+    tabs = len(lists) > 1
+    out = top("Applications", apps["line"], head)
+    out.append(f'<section class="phead"><div><h1>Applications</h1><p class="lead">{esc(apps["line"])}</p></div></section>')
+    out.append('<div class="apps">')
+    if tabs:
+        # The tabs are radio buttons with labels, so they work without a script. None is checked at first: the first
+        # list shows until another tab is picked, and /applications/#<id> opens that list (the empty <i> it targets
+        # comes before the radios so plain sibling selectors can read it, and the page scrolls to the tab bar).
+        for lid, *_ in lists[1:]:
+            out.append(f'<i class="target" id="{lid}"></i>')
+        for lid, title, *_ in lists:
+            out.append(f'<input class="tabr" type="radio" name="apps-tab" id="tab-{lid}">')
+        out.append('<div class="tabbar">' + "".join(
+            f'<label for="tab-{lid}">{esc(title)}</label>' for lid, title, *_ in lists) + '</div>')
+    for lid, title, text, items in lists:
+        sid = f"{lid}-list" if tabs else lid
+        out.append(f'<section class="panel panel-{lid}" id="{sid}" aria-labelledby="{lid}-h">')
+        vh = ' class="vh"' if tabs else ""
+        out.append(f'<h2 id="{lid}-h"{vh}>{esc(title)}</h2>')
+        if text:
+            out.append(f'<p class="intro">{esc(text)}</p>')
+        out += [f'<div class="grid{" apps-grid" if lid == "included" else ""}">', *items, '</div>', '</section>']
+    out.append('</div>')
+    out.append('<p class="back"><a href="/#applications">Back to all projects</a></p>')
     out += ['</main>', foot, '</body>', '</html>', '']
     return "\n".join(out)
 
@@ -294,6 +393,7 @@ def main():
     ap.add_argument("--force", action="store_true", help="convert every image again")
     a = ap.parse_args()
     projects = tomllib.loads(DATA.read_text()).get("project", [])
+    apps = tomllib.loads(APPS.read_text()) if APPS.exists() else None
     slugs = [p["slug"] for p in projects]
     if len(set(slugs)) != len(slugs):
         sys.exit("a slug is used twice")
@@ -304,7 +404,17 @@ def main():
             sys.exit(f"{p['slug']}: slugs are lowercase letters, digits and dashes")
         build_images(p, a.src, a.force)
         (ROOT / "projects" / p["slug"] / "index.html").write_text(page(p, head, foot))
-    (ROOT / "index.html").write_text(cards(index, projects))
+    if any(p.get("category") for p in projects):
+        for p in projects:
+            if p.get("category") not in CATEGORIES:
+                sys.exit(f"{p['slug']}: category must be one of {', '.join(CATEGORIES)}")
+        index = grouped(index, projects, apps)
+    else:
+        index = cards(index, projects)
+    (ROOT / "index.html").write_text(index)
+    if apps:
+        (ROOT / "applications").mkdir(exist_ok=True)
+        (ROOT / "applications" / "index.html").write_text(applications(apps, projects, head, foot))
     print(f"built {len(projects)} project page(s): {', '.join(slugs)}")
 
 
