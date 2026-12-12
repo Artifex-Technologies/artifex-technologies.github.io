@@ -1,0 +1,58 @@
+# The Applications page: tools/build.py turns this file into applications/index.html and puts a wide card to it at the
+# top of the landing page's Applications group. Each list below is one tab; with only one list there are no tabs.
+#
+# [[included]]                      # an app every Labyrinth OS install comes with (in profile/packages.base)
+# name = "Notes"
+# line = "One plain line."
+# shot = "notes"                    # a picture already on the Yggdrasil page: projects/yggdrasil/img/<shot>-thumb.webp
+# at = "apps-10"                    # that picture's slide on the Yggdrasil page, which the card links to
+#
+# [[agora]]                         # one of our public apps in Agora's catalogue; it needs a project page
+# slug = "daedalus-cad"             # its slug in projects.toml (name and icon come from there)
+# line = "One plain line."
+# tag = "preview"                   # optional
+
+line = "The apps that come with Labyrinth OS, and ours in Agora, its app store."
+included_text = "Every Labyrinth OS install comes with these, as part of the Yggdrasil desktop. Each opens its screenshots on the Yggdrasil page."
+
+[[included]]
+name = "Settings"
+line = "Wi-Fi, Bluetooth, displays, sound, appearance and more."
+shot = "settings-general"
+at = "system-1"
+
+[[included]]
+name = "Minos"
+line = "Files, with tabs, split view and Proton Drive link status."
+shot = "minos-explorer"
+at = "apps-1"
+
+[[included]]
+name = "Agora"
+line = "Find and install apps."
+shot = "marketplace"
+at = "apps-4"
+
+[[included]]
+name = "Notes"
+line = "Plain text and Markdown in tabs, kept as you type."
+shot = "notes"
+at = "apps-10"
+
+[[included]]
+name = "Calculator"
+line = "Standard with history, scientific when widened."
+shot = "calculator"
+at = "apps-12"
+
+[[included]]
+name = "Task Manager"
+line = "See and end running apps, watch performance, choose startup apps and services."
+shot = "taskmanager-processes"
+at = "apps-5"
+
+[[included]]
+name = "Event Viewer"
+line = "The system's logs: errors and warnings, sign-ins, updates and each service."
+shot = "events"
+at = "apps-7"
