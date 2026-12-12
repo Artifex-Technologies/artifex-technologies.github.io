@@ -190,13 +190,13 @@ icon = "Daedalus_CAD/docs/icon.svg"
 id = "models"
 title = "Screenshots"
 shots = [
+  { src = "Daedalus_CAD/docs/images/stress-test.png", caption = "Stress Test: a steel angle bracket held under its base and pushed back on its upright, coloured by stress, with the result and its colour scale in the panel", crop = [0, 0, 1360, 900] },
+  { src = "Daedalus_CAD/docs/images/sheet-metal.png", caption = "A 2 mm steel tray made as a sheet-metal part: a jog across one end, a flange on each long side and a hole, with the steps listed in the Sheet Metal panel", crop = [0, 0, 1360, 900] },
+  { src = "Daedalus_CAD/docs/images/sheet-metal-flat.png", caption = "The same tray shown flat, with its flat pattern: the blank's size, the bend lines and the bend table", crop = [0, 0, 1360, 900] },
   { src = "Daedalus_CAD/docs/images/house.png", caption = "A house and a shed: painted walls and roof, windows and a door cut into the walls, a dimension and a text label", crop = [279, 75, 1362, 902] },
   { src = "Daedalus_CAD/docs/images/textured.png", caption = "The same house in brick with a tiled roof, in the Shaded with Textures style", crop = [279, 75, 1362, 902] },
   { src = "Daedalus_CAD/docs/images/section.png", caption = "A section plane cutting away the house's front half, looking into the rooms", crop = [279, 75, 1362, 902] },
   { src = "Daedalus_CAD/docs/images/sketchup-import.png", caption = "A two-part house modelled in SketchUp, opened in Daedalus with its walls, rooms and roof", crop = [279, 75, 1362, 902] },
-  { src = "Daedalus_CAD/docs/images/stress-test.png", caption = "Stress Test: a steel angle bracket held under its base and pushed back on its upright, coloured by stress, with the result and its colour scale in the panel", crop = [0, 0, 1360, 900] },
-  { src = "Daedalus_CAD/docs/images/sheet-metal.png", caption = "A 2 mm steel tray made as a sheet-metal part: a jog across one end, a flange on each long side and a hole, with the steps listed in the Sheet Metal panel", crop = [0, 0, 1360, 900] },
-  { src = "Daedalus_CAD/docs/images/sheet-metal-flat.png", caption = "The same tray shown flat, with its flat pattern: the blank's size, the bend lines and the bend table", crop = [0, 0, 1360, 900] },
 ]
 
 [[project]]
