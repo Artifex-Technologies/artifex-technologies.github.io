@@ -304,3 +304,12 @@ repo = "Norn"
 line = "Quick yes/no and choice decisions about a text, on the CPU."
 category = "Local AI"
 text = "Quick decisions about a text, with probabilities, on the CPU: yes/no questions, a choice among options, a level on a scale. Norn runs jevos, a small decision model of about 0.9 billion parameters. It is meant as one decision service for Heimdall, Sarina and Icarus."
+
+[[project]]
+slug = "apollo"
+name = "Apollo"
+repo = "Apollo"
+line = "Videos without an account, in Yggdrasil's look."
+category = "Applications"
+text = "Yggdrasil's video app: videos without an account, laid out like Agora. The home page shows the newest videos from your subscriptions, which stay on your computer, next to search, channels, saved videos and history. A video plays in the window, keeps playing small in a corner while you look elsewhere, or pops out to Yggdrasil's player; a video or its sound can be downloaded. Subscriptions come in from NewPipe, FreeTube, OpenTubeX or Google Takeout."
+icon = "Apollo/apollo.svg"
