@@ -293,7 +293,7 @@ repo = "Kairos"
 line = "Frame generation for games, as a Vulkan layer."
 category = "Services"
 tag = "early"
-text = "Frame generation for Labyrinth OS, as a Vulkan layer: more frames on the screen than the game draws, for native Vulkan games and Proton games alike. It is an early preview that adds real in-between frames, made from estimated motion, for about 0.6 ms of the graphics card per game frame at 1080p. On Labyrinth OS it is in Agora as Frame generation (preview)."
+text = "Frame generation for Labyrinth OS, as a Vulkan layer: more frames on the screen than the game draws, for native Vulkan games and Proton games alike. It is an early preview that adds real in-between frames, made from estimated motion, for about 0.6 ms of the graphics card per game frame at 1080p. On Labyrinth OS it is in Agora as Kairos frame generation (preview)."
 
 [[project]]
 slug = "norn"
