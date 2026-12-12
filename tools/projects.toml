@@ -37,7 +37,7 @@ icon = "Yggdrasil/docs/icon.svg"
 
 [[project.section]]
 id = "desktop"
-title = "The desktop"
+title = "Desktop"
 shots = [
   { src = "Yggdrasil/assets/screenshots/desktop.png", caption = "The desktop: the top bar, the dock, and notification pop-ups at the bottom right" },
   { src = "Yggdrasil/assets/screenshots/start-menu.png", caption = "The start menu: pinned apps, every app, search, and your name with the power choices" },
