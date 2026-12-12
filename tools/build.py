@@ -209,6 +209,12 @@ def build_images(p, src_dir, force):
         out.rmdir()
 
 
+# A right-pointing chevron; the previous arrow mirrors it in CSS.
+CHEVRON = ('<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">'
+           '<path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" '
+           'stroke-linejoin="round"/></svg>')
+
+
 def viewer(p, sec):
     sid = sec["id"]
     imgdir = ROOT / "projects" / p["slug"] / "img"
@@ -220,9 +226,15 @@ def viewer(p, sec):
         tw, th = webp_size(imgdir / f"{name}-thumb.webp")
         cap = esc(s["caption"])
         alt = esc(s.get("alt", s["caption"]))
+        arrows = ""
+        if i > 1:
+            arrows += f'<a class="arrow prev" href="#{sid}-{i - 1}" aria-label="Previous screenshot">{CHEVRON}</a>'
+        if i < n:
+            arrows += f'<a class="arrow next" href="#{sid}-{i + 1}" aria-label="Next screenshot">{CHEVRON}</a>'
         slides.append(
             f'<figure class="slide{" win" if s.get("crop") else ""}" id="{sid}-{i}">'
-            f'<div class="frame"><img src="img/{name}.webp" width="{fw}" height="{fh}" loading="lazy" decoding="async" alt="{alt}"></div>'
+            f'<div class="frame"><img src="img/{name}.webp" width="{fw}" height="{fh}" loading="lazy" decoding="async" alt="{alt}">'
+            f'{arrows}</div>'
             f'<figcaption><span>{cap}</span><span class="nav"><span class="count">{i} of {n}</span>'
             f'<a href="img/{name}.webp">Full size</a></span></figcaption></figure>')
         thumbs.append(
@@ -237,8 +249,8 @@ def viewer(p, sec):
             "</section>")
 
 
-def top(title, line, head):
-    """A page's opening, up to and including <main>."""
+def top(title, line, head, extra_head=()):
+    """A page's opening, up to and including <main>; extra_head goes at the end of <head>."""
     return ['<!DOCTYPE html>', '<html lang="en">', '<head>', '<meta charset="utf-8">',
             '<meta name="viewport" content="width=device-width,initial-scale=1">',
             f'<title>{title} · Artifex Technologies</title>',
@@ -248,13 +260,14 @@ def top(title, line, head):
             '<link rel="stylesheet" href="/style.css">',
             '<link rel="icon" type="image/png" href="/img/favicon.png">',
             '<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">',
-            '</head>', '<body>', head, '<main class="wrap project">']
+            *extra_head, '</head>', '<body>', head, '<main class="wrap project">']
 
 
 def page(p, head, foot):
     name = esc(p["name"])
     sections = p.get("section", [])
-    out = top(name, p["line"], head) + ['<section class="phead">']
+    script = ['<script src="/viewer.js" defer></script>'] if sections else []
+    out = top(name, p["line"], head, script) + ['<section class="phead">']
     if p.get("icon"):
         out.append(f'<img class="pico" src="img/{icon_name(p)}" width="96" height="96" alt="{name} icon">')
     out.append(f'<div><h1>{name}</h1><p class="lead">{esc(p["line"])}</p></div>')

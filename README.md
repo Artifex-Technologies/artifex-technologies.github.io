@@ -1,6 +1,6 @@
 # artifextech.sh
 
-The landing page for Artifex Technologies, served by GitHub Pages. Plain HTML and CSS: no framework, no scripts, no cookies.
+The landing page for Artifex Technologies, served by GitHub Pages. Plain HTML and CSS: no framework, no cookies, and one small script of our own, `viewer.js`, on the project pages. It lets the arrow keys move the screenshot viewer, makes the arrows and thumbnails scroll the viewer without jumping the page, and marks the thumbnail in view; without it the arrows and thumbnails are plain links and still work. It stores nothing and loads nothing from other sites.
 
 ## Adding a project or a screenshot
 
