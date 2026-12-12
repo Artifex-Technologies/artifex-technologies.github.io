@@ -259,7 +259,7 @@ repo = "Argus_App"
 line = "A qFlipper app and custom firmware for the Flipper Zero."
 category = "Applications"
 text = "An operator console for the Flipper Zero, built for authorized penetration-testing and red-team engagements. Argus is a fork of the official qFlipper desktop companion: it keeps everything qFlipper does (firmware update and repair, screen streaming, backups) and extends it into a desktop console for operating the device and analysing what it captures. It is unofficial, and not affiliated with or endorsed by Flipper Devices Inc."
-icon = "Argus_App/application/assets/icons/Argus-512.png"
+icon = "Argus_App/docs/icon.svg"
 get = { label = "Download", href = "https://github.com/Artifex-Technologies/Argus_App#download" }
 
 [[project]]
