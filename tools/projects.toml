@@ -250,3 +250,12 @@ line = "A qFlipper app and custom firmware for the Flipper Zero."
 text = "An operator console for the Flipper Zero, built for authorized penetration-testing and red-team engagements. Argus is a fork of the official qFlipper desktop companion: it keeps everything qFlipper does (firmware update and repair, screen streaming, backups) and extends it into a desktop console for operating the device and analysing what it captures. It is unofficial, and not affiliated with or endorsed by Flipper Devices Inc."
 icon = "Argus_App/application/assets/icons/Argus-512.png"
 get = { label = "Download", href = "https://github.com/Artifex-Technologies/Argus_App#download" }
+
+[[project]]
+slug = "lykanos"
+name = "LykanOS"
+repo = "LykanOS"
+line = "A security-focused Arch-based distro."
+text = "LykanOS is an Arch-based distribution built for security research and penetration testing. It combines Arch Linux as the rolling-release base, BlackArch tooling available as a repository but not bulk-installed, Yggdrasil as the desktop, Heimdall as the security monitor, and Sarina for choosing and organising tooling. The goal is Kali-style organization, documentation and out-of-the-box use for security tooling, on top of Arch's package freshness."
+icon = "LykanOS/assets/logo/lykanos-duo.png"
+get = { label = "Installing", href = "https://github.com/Artifex-Technologies/LykanOS#installing" }
