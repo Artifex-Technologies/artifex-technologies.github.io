@@ -14,6 +14,9 @@
 #                                   # list is written from this file: a heading per category, cards in this file's order.
 # tag = "early"                     # optional; a small label after the name on the card
 # lead = false                      # optional; leaves `line` out under the page's title (the card keeps it)
+# soon = true                       # optional; a card only, tagged "coming soon" and not a link: no page and no folder
+#                                   # except projects/<slug>/img/ for its icon. Needs only slug, name, line, category
+#                                   # (and icon); section, get and tag are refused.
 #
 # [[project.section]]               # optional; one screenshot viewer each, in this order
 # id = "desktop"                    # unique on the page; the slides are desktop-1, desktop-2, ...
@@ -313,3 +316,10 @@ line = "Videos without an account, in Yggdrasil's look."
 category = "Applications"
 text = "Yggdrasil's video app: videos without an account, laid out like Agora. The home page shows the newest videos from your subscriptions, which stay on your computer, next to search, channels, saved videos and history. A video plays in the window, keeps playing small in a corner while you look elsewhere, or pops out to Yggdrasil's player; a video or its sound can be downloaded. Subscriptions come in from NewPipe, FreeTube, OpenTubeX or Google Takeout."
 icon = "Apollo/apollo.svg"
+
+[[project]]
+slug = "proteus"
+name = "Proteus"
+line = "A mod manager for Linux that makes Windows game mods work through Steam's Proton."
+category = "Applications"
+soon = true

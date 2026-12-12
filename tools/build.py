@@ -293,13 +293,17 @@ def anchor(text):
 
 
 def card(p):
-    href = f'/projects/{p["slug"]}/'
-    tag = f'<span class="tag">{esc(p["tag"])}</span>' if p.get("tag") else ""
+    label = "coming soon" if p.get("soon") else p.get("tag")
+    tag = f'<span class="tag">{esc(label)}</span>' if label else ""
     body = f'<h3>{esc(p["name"])}{tag}</h3><p>{esc(p["line"])}</p>'
+    ico = ""
     if p.get("icon"):
         ico = f'<img class="ico" src="/projects/{p["slug"]}/img/{icon_name(p)}" width="44" height="44" alt="">'
-        return f'<a class="card has-ico" href="{href}">{ico}{body}</a>'
-    return f'<a class="card" href="{href}">{body}</a>'
+    cls = "card has-ico" if ico else "card"
+    if p.get("soon"):
+        # no page to open: a plain box, not a link
+        return f'<div class="{cls} soon">{ico}{body}</div>'
+    return f'<a class="{cls}" href="/projects/{p["slug"]}/">{ico}{body}</a>'
 
 
 APPS_CARD = ('<a class="card wide" href="/applications/"><h3>All applications</h3><p>What comes with Labyrinth OS, '
@@ -337,7 +341,7 @@ def included_card(a):
 
 def agora_card(a, by_slug):
     p = by_slug.get(a["slug"])
-    if p is None:
+    if p is None or p.get("soon"):
         sys.exit(f'apps.toml: {a["slug"]} has no project page in projects.toml')
     return card({**p, "line": a["line"], "tag": a.get("tag")})
 
@@ -416,6 +420,15 @@ def main():
     for p in projects:
         if not re.fullmatch(r"[a-z0-9-]+", p["slug"]):
             sys.exit(f"{p['slug']}: slugs are lowercase letters, digits and dashes")
+        if p.get("soon"):
+            # a card only: no page, no screenshots, at most its icon
+            if p.get("section") or p.get("get") or p.get("tag"):
+                sys.exit(f"{p['slug']}: a soon project has only a card (no section, get or tag)")
+            if not p.get("category"):
+                sys.exit(f"{p['slug']}: a soon project needs a category")
+            if p.get("icon"):
+                build_images(p, a.src, a.force)
+            continue
         build_images(p, a.src, a.force)
         (ROOT / "projects" / p["slug"] / "index.html").write_text(page(p, head, foot))
     if any(p.get("category") for p in projects):
@@ -429,7 +442,9 @@ def main():
     if apps:
         (ROOT / "applications").mkdir(exist_ok=True)
         (ROOT / "applications" / "index.html").write_text(applications(apps, projects, head, foot))
-    print(f"built {len(projects)} project page(s): {', '.join(slugs)}")
+    pages = [p["slug"] for p in projects if not p.get("soon")]
+    soon = [p["slug"] for p in projects if p.get("soon")]
+    print(f"built {len(pages)} project page(s): {', '.join(pages)}" + (f"; cards only: {', '.join(soon)}" if soon else ""))
 
 
 if __name__ == "__main__":
