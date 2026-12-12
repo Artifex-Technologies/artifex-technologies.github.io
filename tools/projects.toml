@@ -259,3 +259,11 @@ line = "A security-focused Arch-based distro."
 text = "LykanOS is an Arch-based distribution built for security research and penetration testing. It combines Arch Linux as the rolling-release base, BlackArch tooling available as a repository but not bulk-installed, Yggdrasil as the desktop, Heimdall as the security monitor, and Sarina for choosing and organising tooling. The goal is Kali-style organization, documentation and out-of-the-box use for security tooling, on top of Arch's package freshness."
 icon = "LykanOS/assets/logo/lykanos-duo.png"
 get = { label = "Installing", href = "https://github.com/Artifex-Technologies/LykanOS#installing" }
+
+[[project]]
+slug = "limbo"
+name = "Limbo"
+repo = "Limbo"
+line = "Sandboxes, so Windows and untrusted programs run without touching the rest."
+text = "Limbo runs Windows and Linux guest applications on a Linux host as native-looking windows, each inside a sandbox you control. It ships in Labyrinth OS and is watched by Heimdall. Linux guests work and are verified against real guests; Windows guests are written but have never run."
+icon = "Limbo/docs/icon.svg"
