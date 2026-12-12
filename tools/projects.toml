@@ -13,6 +13,7 @@
 #                                   # Services. Once any project has one, every project needs one, and the landing page's
 #                                   # list is written from this file: a heading per category, cards in this file's order.
 # tag = "early"                     # optional; a small label after the name on the card
+# lead = false                      # optional; leaves `line` out under the page's title (the card keeps it)
 #
 # [[project.section]]               # optional; one screenshot viewer each, in this order
 # id = "desktop"                    # unique on the page; the slides are desktop-1, desktop-2, ...
@@ -32,6 +33,7 @@ name = "Yggdrasil"
 repo = "Yggdrasil"
 line = "Labyrinth's desktop, in Rust, with its own Wayland compositor built on Smithay."
 category = "Desktop environment"
+lead = false
 text = "Yggdrasil is a desktop environment written in Rust, and the desktop of Labyrinth OS. It runs on its own compositor, built on Smithay, with its own top bar, dock or taskbar, Settings, file manager, app store, lock and login screens, password box and installer. Every program and helper of the desktop is Rust."
 icon = "Yggdrasil/docs/icon.svg"
 

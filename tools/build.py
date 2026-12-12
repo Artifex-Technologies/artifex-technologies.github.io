@@ -270,7 +270,8 @@ def page(p, head, foot):
     out = top(name, p["line"], head, script) + ['<section class="phead">']
     if p.get("icon"):
         out.append(f'<img class="pico" src="img/{icon_name(p)}" width="96" height="96" alt="{name} icon">')
-    out.append(f'<div><h1>{name}</h1><p class="lead">{esc(p["line"])}</p></div>')
+    lead = f'<p class="lead">{esc(p["line"])}</p>' if p.get("lead", True) else ""
+    out.append(f'<div><h1>{name}</h1>{lead}</div>')
     out.append('</section>')
     out.append(f'<p class="about">{esc(p["text"])}</p>')
     btns = [f'<a class="btn main" href="{GITHUB}{esc(p["repo"])}">View on GitHub</a>']
