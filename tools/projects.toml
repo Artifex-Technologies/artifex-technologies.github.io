@@ -33,6 +33,7 @@ repo = "Yggdrasil"
 line = "Labyrinth's desktop, in Rust, with its own Wayland compositor built on Smithay."
 category = "Desktop environment"
 text = "Yggdrasil is a desktop environment written in Rust, and the desktop of Labyrinth OS. It runs on its own compositor, built on Smithay, with its own top bar, dock or taskbar, Settings, file manager, app store, lock and login screens, password box and installer. Every program and helper of the desktop is Rust."
+icon = "Yggdrasil/docs/icon.svg"
 
 [[project.section]]
 id = "desktop"
