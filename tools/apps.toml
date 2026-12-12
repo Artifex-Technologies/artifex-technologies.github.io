@@ -13,6 +13,7 @@
 # tag = "preview"                   # optional
 
 line = "The apps that come with Labyrinth OS, and ours in Agora, its app store."
+agora_text = "Our own apps in Agora, Labyrinth OS's app store, ready to install in a click. Agora also offers apps from others, such as Krita, Steam and the Proton apps."
 included_text = "Every Labyrinth OS install comes with these, as part of the Yggdrasil desktop. Each opens its screenshots on the Yggdrasil page."
 
 [[included]]
@@ -56,3 +57,28 @@ name = "Event Viewer"
 line = "The system's logs: errors and warnings, sign-ins, updates and each service."
 shot = "events"
 at = "apps-7"
+
+[[agora]]
+slug = "daedalus-cad"
+line = "SketchUp-style 3D modeling and sheet metal."
+
+[[agora]]
+slug = "icarus"
+line = "Vehicle diagnostics and tuning."
+
+[[agora]]
+slug = "sarina"
+line = "A local AI assistant."
+
+[[agora]]
+slug = "heimdall"
+line = "A security watcher, with or without Sarina."
+
+[[agora]]
+slug = "limbo"
+line = "Disposable virtual machines. Labyrinth OS comes with it; Agora lists it."
+
+[[agora]]
+slug = "kairos"
+line = "More frames in your games."
+tag = "preview"

@@ -22,8 +22,12 @@
 <main class="wrap project">
 <section class="phead"><div><h1>Applications</h1><p class="lead">The apps that come with Labyrinth OS, and ours in Agora, its app store.</p></div></section>
 <div class="apps">
-<section class="panel panel-included" id="included" aria-labelledby="included-h">
-<h2 id="included-h">Included</h2>
+<i class="target" id="agora"></i>
+<input class="tabr" type="radio" name="apps-tab" id="tab-included">
+<input class="tabr" type="radio" name="apps-tab" id="tab-agora">
+<div class="tabbar"><label for="tab-included">Included</label><label for="tab-agora">Agora (App Store)</label></div>
+<section class="panel panel-included" id="included-list" aria-labelledby="included-h">
+<h2 id="included-h" class="vh">Included</h2>
 <p class="intro">Every Labyrinth OS install comes with these, as part of the Yggdrasil desktop. Each opens its screenshots on the Yggdrasil page.</p>
 <div class="grid apps-grid">
 <a class="card app" href="/projects/yggdrasil/#system-1"><span class="frame"><img src="/projects/yggdrasil/img/settings-general-thumb.webp" srcset="/projects/yggdrasil/img/settings-general-thumb.webp 320w, /projects/yggdrasil/img/settings-general.webp 1062w" sizes="(max-width:40rem) 90vw, 19rem" width="320" height="218" loading="lazy" decoding="async" alt="Settings"></span><h3>Settings</h3><p>Wi-Fi, Bluetooth, displays, sound, appearance and more.</p></a>
@@ -33,6 +37,18 @@
 <a class="card app" href="/projects/yggdrasil/#apps-12"><span class="frame"><img src="/projects/yggdrasil/img/calculator-thumb.webp" srcset="/projects/yggdrasil/img/calculator-thumb.webp 200w, /projects/yggdrasil/img/calculator.webp 252w" sizes="(max-width:40rem) 90vw, 19rem" width="200" height="320" loading="lazy" decoding="async" alt="Calculator"></span><h3>Calculator</h3><p>Standard with history, scientific when widened.</p></a>
 <a class="card app" href="/projects/yggdrasil/#apps-5"><span class="frame"><img src="/projects/yggdrasil/img/taskmanager-processes-thumb.webp" srcset="/projects/yggdrasil/img/taskmanager-processes-thumb.webp 320w, /projects/yggdrasil/img/taskmanager-processes.webp 1102w" sizes="(max-width:40rem) 90vw, 19rem" width="320" height="210" loading="lazy" decoding="async" alt="Task Manager"></span><h3>Task Manager</h3><p>See and end running apps, watch performance, choose startup apps and services.</p></a>
 <a class="card app" href="/projects/yggdrasil/#apps-7"><span class="frame"><img src="/projects/yggdrasil/img/events-thumb.webp" srcset="/projects/yggdrasil/img/events-thumb.webp 320w, /projects/yggdrasil/img/events.webp 1182w" sizes="(max-width:40rem) 90vw, 19rem" width="320" height="206" loading="lazy" decoding="async" alt="Event Viewer"></span><h3>Event Viewer</h3><p>The system&#x27;s logs: errors and warnings, sign-ins, updates and each service.</p></a>
+</div>
+</section>
+<section class="panel panel-agora" id="agora-list" aria-labelledby="agora-h">
+<h2 id="agora-h" class="vh">Agora (App Store)</h2>
+<p class="intro">Our own apps in Agora, Labyrinth OS&#x27;s app store, ready to install in a click. Agora also offers apps from others, such as Krita, Steam and the Proton apps.</p>
+<div class="grid">
+<a class="card has-ico" href="/projects/daedalus-cad/"><img class="ico" src="/projects/daedalus-cad/img/icon.svg" width="44" height="44" alt=""><h3>Daedalus CAD</h3><p>SketchUp-style 3D modeling and sheet metal.</p></a>
+<a class="card has-ico" href="/projects/icarus/"><img class="ico" src="/projects/icarus/img/icon.svg" width="44" height="44" alt=""><h3>Icarus</h3><p>Vehicle diagnostics and tuning.</p></a>
+<a class="card has-ico" href="/projects/sarina/"><img class="ico" src="/projects/sarina/img/icon.svg" width="44" height="44" alt=""><h3>Sarina</h3><p>A local AI assistant.</p></a>
+<a class="card has-ico" href="/projects/heimdall/"><img class="ico" src="/projects/heimdall/img/icon.svg" width="44" height="44" alt=""><h3>Heimdall</h3><p>A security watcher, with or without Sarina.</p></a>
+<a class="card has-ico" href="/projects/limbo/"><img class="ico" src="/projects/limbo/img/icon.svg" width="44" height="44" alt=""><h3>Limbo</h3><p>Disposable virtual machines. Labyrinth OS comes with it; Agora lists it.</p></a>
+<a class="card" href="/projects/kairos/"><h3>Kairos<span class="tag">preview</span></h3><p>More frames in your games.</p></a>
 </div>
 </section>
 </div>
