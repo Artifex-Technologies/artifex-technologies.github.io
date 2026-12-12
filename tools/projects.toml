@@ -274,3 +274,10 @@ name = "Kairos"
 repo = "Kairos"
 line = "Frame generation for games, as a Vulkan layer."
 text = "Frame generation for Labyrinth OS, as a Vulkan layer: more frames on the screen than the game draws, for native Vulkan games and Proton games alike. It is an early preview that adds real in-between frames, made from estimated motion, for about 0.6 ms of the graphics card per game frame at 1080p. On Labyrinth OS it is in Agora as Frame generation (preview)."
+
+[[project]]
+slug = "norn"
+name = "Norn"
+repo = "Norn"
+line = "Quick yes/no and choice decisions about a text, on the CPU."
+text = "Quick decisions about a text, with probabilities, on the CPU: yes/no questions, a choice among options, a level on a scale. Norn runs jevos, a small decision model of about 0.9 billion parameters. It is meant as one decision service for Heimdall, Sarina and Icarus."
