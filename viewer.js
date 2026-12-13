@@ -2,6 +2,7 @@
    - Left and Right (no modifier, not in a form control) move the viewer nearest the middle of the window by one slide; the
      viewer the visitor last used (a press, click, swipe or wheel on it, or a key that moved it) wins when it is on screen
      and nearly as near (within 15% of the window's height), so two viewers side by side in view keep to the one in use.
+   - The arrows' round knobs show only once a mouse moves (some phones claim they can hover); a touch hides them again.
    - The arrows and the thumbnails scroll their own strip instead of jumping the page and adding a history entry.
    - The thumbnail of the slide in view is marked (aria-current) and kept in view inside its row, never moving the page.
    - A click on a picture opens it full screen: swipe, the edges, the arrows or Left/Right move through its section, the
@@ -12,6 +13,12 @@
   "use strict";
   if (!Element.prototype.closest || !window.requestAnimationFrame) return;
   document.documentElement.classList.add("js");
+  ["pointermove", "pointerdown"].forEach(function (t) {  // the arrows' knobs show for a mouse, never for a touch
+    document.addEventListener(t, function (e) {
+      if (e.pointerType === "mouse") document.documentElement.classList.add("mouse");
+      else if (e.type === "pointerdown") document.documentElement.classList.remove("mouse");
+    }, { passive: true });
+  });
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
   var viewers = [].slice.call(document.querySelectorAll(".shots")).map(function (sec) {
     return { sec: sec, strip: sec.querySelector(".strip"), slides: [].slice.call(sec.querySelectorAll(".slide")),

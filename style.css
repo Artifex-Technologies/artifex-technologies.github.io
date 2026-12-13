@@ -56,14 +56,16 @@ footer{border-top:1px solid var(--line);margin-top:4rem;padding:2rem 0;color:var
 .slide{flex:0 0 100%;margin:0;scroll-snap-align:center;scroll-margin-top:6rem}
 .slide .frame{aspect-ratio:16/10;position:relative}
 /* The arrows are edge strips the width of their knob: a click or tap on a picture's left or right edge moves the viewer.
-   The round knob shows only on a pointer that hovers, while it is over the picture; touch screens tap the edges or swipe. */
+   The round knob shows only for a mouse, while it is over the picture; touch screens tap the edges or swipe. */
 .arrow{position:absolute;top:0;bottom:0;width:3.7rem;display:flex;align-items:center;justify-content:center;color:var(--text);z-index:1;-webkit-tap-highlight-color:transparent}
 .arrow.prev{left:0}.arrow.next{right:0}
 .arrow .knob{width:2.9rem;height:2.9rem;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(27,18,51,.88);border:1px solid var(--accent);box-shadow:0 2px 10px rgba(0,0,0,.5);opacity:0;transition:opacity .15s}
 .arrow.prev svg{transform:scaleX(-1)}
 .arrow:hover{text-decoration:none}.arrow:hover .knob{background:var(--accent)}
 .arrow:focus-visible{outline:none}.arrow:focus-visible .knob{opacity:1;outline:2px solid var(--accent2);outline-offset:2px}
-@media (hover:hover) and (pointer:fine){.frame:hover .arrow .knob,.lb-stage:hover .arrow .knob{opacity:1}}
+/* viewer.js sets .mouse once a real mouse moves (and drops it at a touch), as some phones claim they can hover */
+.mouse .frame:hover .arrow .knob,.mouse .lb-stage:hover .arrow .knob{opacity:1}
+@media (hover:hover) and (pointer:fine){html:not(.js) .frame:hover .arrow .knob{opacity:1}}
 .js .slide img{cursor:zoom-in}
 .slide img{position:absolute;inset:0;margin:auto;display:block;width:auto;height:auto;max-width:100%;max-height:100%;border-radius:10px;box-shadow:0 0 0 1px var(--line)}
 .slide.win img{border-radius:11px;box-shadow:none}

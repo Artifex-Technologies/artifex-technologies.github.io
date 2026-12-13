@@ -19,6 +19,7 @@ changing a crop, run with --force so the pictures are made again.
 """
 
 import argparse
+import hashlib
 import html
 import re
 import shutil
@@ -249,6 +250,20 @@ def viewer(p, sec):
             "</section>")
 
 
+def asset(name):
+    """/name?v=<first 10 hex of its SHA-256>: a changed file gets a new address, so a browser never pairs a page with an
+    older cached copy of the stylesheet or script."""
+    return f"/{name}?v={hashlib.sha256((ROOT / name).read_bytes()).hexdigest()[:10]}"
+
+
+ASSET_LINK = re.compile(r'(href|src)="/?(style\.css|viewer\.js)(\?v=[0-9a-f]+)?"')
+
+
+def versioned(html):
+    """Point a hand-written page's stylesheet and script links at their current versions."""
+    return ASSET_LINK.sub(lambda m: f'{m.group(1)}="{asset(m.group(2))}"', html)
+
+
 def top(title, line, head, extra_head=()):
     """A page's opening, up to and including <main>; extra_head goes at the end of <head>."""
     return ['<!DOCTYPE html>', '<html lang="en">', '<head>', '<meta charset="utf-8">',
@@ -257,7 +272,7 @@ def top(title, line, head, extra_head=()):
             f'<meta name="description" content="{esc(line)}">',
             '<meta name="theme-color" content="#000000">',
             '<link rel="preload" href="/fonts/AtkinsonHyperlegible-Regular.woff2" as="font" type="font/woff2" crossorigin>',
-            '<link rel="stylesheet" href="/style.css">',
+            f'<link rel="stylesheet" href="{asset("style.css")}">',
             '<link rel="icon" type="image/png" href="/img/favicon.png">',
             '<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">',
             *extra_head, '</head>', '<body>', head, '<main class="wrap project">']
@@ -266,7 +281,7 @@ def top(title, line, head, extra_head=()):
 def page(p, head, foot):
     name = esc(p["name"])
     sections = p.get("section", [])
-    script = ['<script src="/viewer.js" defer></script>'] if sections else []
+    script = [f'<script src="{asset("viewer.js")}" defer></script>'] if sections else []
     out = top(name, p["line"], head, script) + ['<section class="phead">']
     if p.get("icon"):
         out.append(f'<img class="pico" src="img/{icon_name(p)}" width="96" height="96" alt="{name} icon">')
@@ -438,7 +453,8 @@ def main():
         index = grouped(index, projects, apps)
     else:
         index = cards(index, projects)
-    (ROOT / "index.html").write_text(index)
+    (ROOT / "index.html").write_text(versioned(index))
+    (ROOT / "404.html").write_text(versioned((ROOT / "404.html").read_text()))
     if apps:
         (ROOT / "applications").mkdir(exist_ok=True)
         (ROOT / "applications" / "index.html").write_text(applications(apps, projects, head, foot))
