@@ -228,9 +228,9 @@ def viewer(p, sec):
         alt = esc(s.get("alt", s["caption"]))
         arrows = ""
         if i > 1:
-            arrows += f'<a class="arrow prev" href="#{sid}-{i - 1}" aria-label="Previous screenshot">{CHEVRON}</a>'
+            arrows += f'<a class="arrow prev" href="#{sid}-{i - 1}" aria-label="Previous screenshot"><span class="knob">{CHEVRON}</span></a>'
         if i < n:
-            arrows += f'<a class="arrow next" href="#{sid}-{i + 1}" aria-label="Next screenshot">{CHEVRON}</a>'
+            arrows += f'<a class="arrow next" href="#{sid}-{i + 1}" aria-label="Next screenshot"><span class="knob">{CHEVRON}</span></a>'
         slides.append(
             f'<figure class="slide{" win" if s.get("crop") else ""}" id="{sid}-{i}">'
             f'<div class="frame"><img src="img/{name}.webp" width="{fw}" height="{fh}" loading="lazy" decoding="async" alt="{alt}">'
