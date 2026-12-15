@@ -10,6 +10,9 @@ instead: one heading per category, in the order of CATEGORIES, each project's ca
 When tools/apps.toml exists, this also writes applications/index.html (the apps that come with Labyrinth OS, and ours
 in Agora) and puts a wide card to it at the top of the Applications group.
 
+Last, it writes sitemap.xml for search engines: the landing page, each project page and the applications page, each with
+the day it last changed (its last commit, or today when it has changes not committed yet). robots.txt points to it.
+
     python3 tools/build.py --src ~/src        # ~/src holds a checkout of each repository, named as in the data file
     python3 tools/build.py                    # no conversion needed: pages and cards only
 
@@ -28,6 +31,7 @@ import subprocess
 import sys
 import tempfile
 import tomllib
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -420,6 +424,27 @@ def cards(index_html, projects):
     return new
 
 
+def lastmod(path):
+    """The day a page last changed: its last commit, or today when it has changes not committed yet (or none at all)."""
+    git = ["git", "-C", str(ROOT)]
+    rel = str(path.relative_to(ROOT))
+    pending = subprocess.run(git + ["status", "--porcelain", "--", rel], capture_output=True, text=True).stdout.strip()
+    day = "" if pending else subprocess.run(git + ["log", "-1", "--format=%cs", "--", rel], capture_output=True,
+                                           text=True).stdout.strip()
+    return day or date.today().isoformat()
+
+
+def sitemap(dirs):
+    """sitemap.xml: the page in each of `dirs` (paths from the site's root, "" for the landing page) by its address."""
+    host = "https://" + (ROOT / "CNAME").read_text().strip()
+    out = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for d in dirs:
+        loc = f"{host}/{d}/" if d else f"{host}/"
+        out.append(f"  <url><loc>{esc(loc)}</loc><lastmod>{lastmod(ROOT / d / 'index.html')}</lastmod></url>")
+    out.append("</urlset>")
+    return "\n".join(out) + "\n"
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--src", help="folder with a checkout of each repository (needed for images not built yet)")
@@ -460,6 +485,7 @@ def main():
         (ROOT / "applications" / "index.html").write_text(applications(apps, projects, head, foot))
     pages = [p["slug"] for p in projects if not p.get("soon")]
     soon = [p["slug"] for p in projects if p.get("soon")]
+    (ROOT / "sitemap.xml").write_text(sitemap([""] + [f"projects/{s}" for s in pages] + (["applications"] if apps else [])))
     print(f"built {len(pages)} project page(s): {', '.join(pages)}" + (f"; cards only: {', '.join(soon)}" if soon else ""))
 
 

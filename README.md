@@ -17,3 +17,6 @@ images are committed as built; GitHub Pages serves them as they are.
    removed.
 
 Only the projects in the data file are built, so a new entry changes nothing else.
+
+Each build also writes `sitemap.xml` (the landing page, every project page and the applications page, each with the day
+it last changed), which `robots.txt` points to. Its address is given once in Google Search Console. Commit it with the pages.
