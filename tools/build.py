@@ -10,8 +10,11 @@ instead: one heading per category, in the order of CATEGORIES, each project's ca
 When tools/apps.toml exists, this also writes applications/index.html (the apps that come with Labyrinth OS, and ours
 in Agora) and puts a wide card to it at the top of the Applications group.
 
-Last, it writes sitemap.xml for search engines: the landing page, each project page and the applications page, each with
-the day it last changed (its last commit, or today when it has changes not committed yet). robots.txt points to it.
+Each tools/pages/<slug>.html (a title line, a description line, then the body's HTML) becomes <slug>/index.html with the
+landing page's header and footer: pages written by hand, such as Contact.
+
+Last, it writes sitemap.xml for search engines: the landing page, each project page, the applications page and those pages,
+each with the day it last changed (its last commit, or today when it has changes not committed yet). robots.txt points to it.
 
     python3 tools/build.py --src ~/src        # ~/src holds a checkout of each repository, named as in the data file
     python3 tools/build.py                    # no conversion needed: pages and cards only
@@ -37,6 +40,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "tools" / "projects.toml"
 APPS = ROOT / "tools" / "apps.toml"
+PAGES = ROOT / "tools" / "pages"
 CATEGORIES = ("Operating systems", "Desktop environment", "Local AI", "Applications", "Services")
 GITHUB = "https://github.com/Artifex-Technologies/"
 FULL_W, THUMB_W, ICON_W = 1920, 320, 256
@@ -424,6 +428,24 @@ def cards(index_html, projects):
     return new
 
 
+def plain_pages(head, foot):
+    """Writes <slug>/index.html for each tools/pages/<slug>.html (its first line the title, its second the description,
+    the rest the body's HTML, under the page's heading) and returns the slugs."""
+    slugs = []
+    for f in sorted(PAGES.glob("*.html")):
+        slug = f.stem
+        if not re.fullmatch(r"[a-z0-9-]+", slug):
+            sys.exit(f"{f.name}: page names are lowercase letters, digits and dashes")
+        title, line, body = f.read_text().split("\n", 2)
+        out = top(esc(title), line, head)
+        out.append(f'<section class="phead"><div><h1>{esc(title)}</h1><p class="lead">{esc(line)}</p></div></section>')
+        out += [body.strip(), '</main>', foot, '</body>', '</html>', '']
+        (ROOT / slug).mkdir(exist_ok=True)
+        (ROOT / slug / "index.html").write_text("\n".join(out))
+        slugs.append(slug)
+    return slugs
+
+
 def lastmod(path):
     """The day a page last changed: its last commit, or today when it has changes not committed yet (or none at all)."""
     git = ["git", "-C", str(ROOT)]
@@ -485,7 +507,9 @@ def main():
         (ROOT / "applications" / "index.html").write_text(applications(apps, projects, head, foot))
     pages = [p["slug"] for p in projects if not p.get("soon")]
     soon = [p["slug"] for p in projects if p.get("soon")]
-    (ROOT / "sitemap.xml").write_text(sitemap([""] + [f"projects/{s}" for s in pages] + (["applications"] if apps else [])))
+    plain = plain_pages(head, foot)
+    (ROOT / "sitemap.xml").write_text(sitemap([""] + [f"projects/{s}" for s in pages] + (["applications"] if apps else [])
+                                              + plain))
     print(f"built {len(pages)} project page(s): {', '.join(pages)}" + (f"; cards only: {', '.join(soon)}" if soon else ""))
 
 
