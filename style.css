@@ -42,7 +42,7 @@ footer{border-top:1px solid var(--line);margin-top:4rem;padding:2rem 0;color:var
 .card .ico{grid-row:span 2;width:2.75rem;height:2.75rem;border-radius:8px}
 .phead{display:flex;gap:1.4rem;align-items:center;padding:3rem 0 .5rem}
 .phead .pico{width:6rem;height:6rem;flex:none;border-radius:14px}
-.phead h1{margin:0 0 .3rem}.phead .lead{margin:0}
+.phead h1{margin:0}
 .about{max-width:42rem}
 .toc{display:block;padding:0}
 .toc h2{margin:2.5rem 0 .6rem}

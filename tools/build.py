@@ -11,7 +11,7 @@ When tools/apps.toml exists, this also writes applications/index.html (the apps 
 in Agora) and puts a wide card to it at the top of the Applications group.
 
 Each tools/pages/<slug>.html (a title line, a description line, then the body's HTML) becomes <slug>/index.html with the
-landing page's header and footer: pages written by hand, such as Contact.
+landing page's header and footer: pages written by hand, such as About and Contact.
 
 Last, it writes sitemap.xml for search engines: the landing page, each project page, the applications page and those pages,
 each with the day it last changed (its last commit, or today when it has changes not committed yet). robots.txt points to it.
@@ -293,8 +293,9 @@ def page(p, head, foot):
     out = top(name, p["line"], head, script) + ['<section class="phead">']
     if p.get("icon"):
         out.append(f'<img class="pico" src="img/{icon_name(p)}" width="96" height="96" alt="{name} icon">')
-    lead = f'<p class="lead">{esc(p["line"])}</p>' if p.get("lead", True) else ""
-    out.append(f'<div><h1>{name}</h1>{lead}</div>')
+    # no line under the title: it said what the description below it says (`line` is the page's description for search
+    # engines, and the card's text)
+    out.append(f'<div><h1>{name}</h1></div>')
     out.append('</section>')
     out.append(f'<p class="about">{esc(p["text"])}</p>')
     btns = [f'<a class="btn main" href="{GITHUB}{esc(p["repo"])}">View on GitHub</a>']
@@ -377,7 +378,7 @@ def applications(apps, projects, head, foot):
     lists = [l for l in lists if l[3]]
     tabs = len(lists) > 1
     out = top("Applications", apps["line"], head)
-    out.append(f'<section class="phead"><div><h1>Applications</h1><p class="lead">{esc(apps["line"])}</p></div></section>')
+    out.append('<section class="phead"><div><h1>Applications</h1></div></section>')
     out.append('<div class="apps">')
     if tabs:
         # The tabs are radio buttons with labels, so they work without a script. None is checked at first: the first
@@ -429,8 +430,8 @@ def cards(index_html, projects):
 
 
 def plain_pages(head, foot):
-    """Writes <slug>/index.html for each tools/pages/<slug>.html (its first line the title, its second the description,
-    the rest the body's HTML, under the page's heading) and returns the slugs."""
+    """Writes <slug>/index.html for each tools/pages/<slug>.html (its first line the title, its second the description
+    for search engines, not shown on the page, the rest the body's HTML, under the page's heading) and returns the slugs."""
     slugs = []
     for f in sorted(PAGES.glob("*.html")):
         slug = f.stem
@@ -438,7 +439,7 @@ def plain_pages(head, foot):
             sys.exit(f"{f.name}: page names are lowercase letters, digits and dashes")
         title, line, body = f.read_text().split("\n", 2)
         out = top(esc(title), line, head)
-        out.append(f'<section class="phead"><div><h1>{esc(title)}</h1><p class="lead">{esc(line)}</p></div></section>')
+        out.append(f'<section class="phead"><div><h1>{esc(title)}</h1></div></section>')
         out += [body.strip(), '</main>', foot, '</body>', '</html>', '']
         (ROOT / slug).mkdir(exist_ok=True)
         (ROOT / slug / "index.html").write_text("\n".join(out))
