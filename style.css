@@ -80,6 +80,8 @@ footer{border-top:1px solid var(--line);margin-top:4rem;padding:2rem 0;color:var
 .back{margin-top:3rem}
 #projects h2[id]{scroll-margin-top:5rem}
 .card.wide{grid-column:1/-1}
+/* the brand marks on the Contact and About tiles: one colour, the text's */
+.card .si{width:1.25rem;height:1.25rem;fill:currentColor;vertical-align:-.22rem;margin-right:.55rem}
 .card.app{display:flex;flex-direction:column}
 .card.app .frame{display:flex;align-items:center;justify-content:center;height:11rem;margin-bottom:.8rem}
 .card.app img{display:block;width:auto;height:auto;max-width:100%;max-height:100%}

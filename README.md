@@ -22,5 +22,9 @@ A page written by hand (About, Contact) is `tools/pages/<slug>.html`: its title 
 for search engines (not shown on the page) on the second, then the body's HTML. The build gives it the landing
 page's header and footer at `/<slug>/`.
 
+The brand marks on the Contact and About tiles are inline SVG, one colour (the text's), each linking to that
+profile: GitHub, X, Mastodon and Facebook from Simple Icons (CC0), LinkedIn from Font Awesome Free (CC BY 4.0,
+credited in the markup), and the Sponsor heart drawn for this site.
+
 Each build also writes `sitemap.xml` (the landing page, every project page and the applications page, each with the day
 it last changed), which `robots.txt` points to. Its address is given once in Google Search Console. Commit it with the pages.
