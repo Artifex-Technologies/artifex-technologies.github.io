@@ -335,7 +335,8 @@ APPS_CARD = ('<a class="card wide" href="/applications/"><h3>All applications</h
 
 
 def grouped(index_html, projects, apps):
-    """The landing page with its project list written from the data, one heading per category."""
+    """The landing page with its project list written from the data, one heading per category, its cards in
+    alphabetical order (the All applications card first)."""
     m = re.search(r'(<section id="projects">\n)(.*?)(</section>)', index_html, re.S)
     names = {p["name"] for p in projects}
     left = [n for n in re.findall(r"<h3>([^<]*)", m.group(2)) if n not in names and n != "All applications"]
@@ -343,7 +344,8 @@ def grouped(index_html, projects, apps):
         sys.exit(f"cards on the landing page with no project in the data: {', '.join(left)}")
     out = []
     for c in CATEGORIES:
-        group = [card(p) for p in projects if p["category"] == c]
+        members = sorted((p for p in projects if p["category"] == c), key=lambda p: p["name"].casefold())
+        group = [card(p) for p in members]
         if c == "Applications" and apps:
             group.insert(0, APPS_CARD)
         if group:
@@ -373,8 +375,11 @@ def agora_card(a, by_slug):
 def applications(apps, projects, head, foot):
     """applications/index.html: the Included list and the Agora list, as tabs when both have entries."""
     by_slug = {p["slug"]: p for p in projects}
-    lists = [("included", "Included", apps.get("included_text", ""), [included_card(a) for a in apps.get("included", [])]),
-             ("agora", "Agora (App Store)", apps.get("agora_text", ""), [agora_card(a, by_slug) for a in apps.get("agora", [])])]
+    # each list in alphabetical order by name, as the landing page's groups are
+    included = sorted(apps.get("included", []), key=lambda a: a["name"].casefold())
+    agora = sorted(apps.get("agora", []), key=lambda a: by_slug.get(a["slug"], {}).get("name", a["slug"]).casefold())
+    lists = [("included", "Included", apps.get("included_text", ""), [included_card(a) for a in included]),
+             ("agora", "Agora (App Store)", apps.get("agora_text", ""), [agora_card(a, by_slug) for a in agora])]
     lists = [l for l in lists if l[3]]
     tabs = len(lists) > 1
     out = top("Applications", apps["line"], head)

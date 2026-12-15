@@ -1,5 +1,6 @@
 # The Applications page: tools/build.py turns this file into applications/index.html and puts a wide card to it at the
 # top of the landing page's Applications group. Each list below is one tab; with only one list there are no tabs.
+# Each list shows in alphabetical order by name, whatever the order here.
 #
 # [[included]]                      # an app every Labyrinth OS install comes with (in profile/packages.base)
 # name = "Notes"
