@@ -208,7 +208,7 @@ name = "Icarus"
 repo = "Icarus"
 line = "Vehicle diagnostics, testing and tuning for Linux."
 category = "Applications"
-text = "A vehicle tuning, learning and diagnostics tool for Linux, for engine, transmission and other control modules (ECU, ECM, PCM, TCM). I'm building it to learn vehicle electronics hands-on while I build off-road vehicles. Nothing from a real vehicle is ever in the repository: the screenshots show a simulated truck and a made-up demo engine."
+text = "A vehicle tuning, learning and diagnostics tool for Linux, for engine, transmission and other control modules (ECU, ECM, PCM, TCM). It grew out of learning vehicle electronics hands-on while building off-road vehicles. Nothing from a real vehicle is ever in the repository: the screenshots show a simulated truck and a made-up demo engine."
 icon = "Icarus/packaging/icons/icarus.svg"
 get = { label = "Install", href = "https://github.com/Artifex-Technologies/Icarus#install" }
 
