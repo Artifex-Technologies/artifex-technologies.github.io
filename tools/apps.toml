@@ -45,7 +45,7 @@ at = "apps-10"
 name = "Calculator"
 line = "Standard with history, scientific when widened."
 shot = "calculator"
-at = "apps-12"
+at = "apps-14"
 
 [[included]]
 name = "Task Manager"

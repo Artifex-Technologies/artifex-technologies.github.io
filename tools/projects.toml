@@ -72,6 +72,8 @@ shots = [
   { src = "Yggdrasil/assets/screenshots/events-setup-light.png", caption = "The Event Viewer: Setup, in the light style", crop = [369, 135, 1182, 762] },
   { src = "Yggdrasil/assets/screenshots/notes.png", caption = "Notes, finding and replacing", crop = [499, 195, 922, 642] },
   { src = "Yggdrasil/assets/screenshots/notes-light.png", caption = "Notes in the light style", crop = [499, 195, 922, 642] },
+  { src = "Yggdrasil/assets/screenshots/notes-markdown.png", caption = "Notes showing a Markdown file formatted", crop = [499, 195, 922, 642] },
+  { src = "Yggdrasil/assets/screenshots/notes-markdown-source.png", caption = "The same file as Markdown source, after Ctrl+E", crop = [499, 195, 922, 642] },
   { src = "Yggdrasil/assets/screenshots/calculator.png", caption = "The calculator", crop = [759, 195, 402, 642] },
   { src = "Yggdrasil/assets/screenshots/sarina.png", caption = "Sarina's window: a run waiting on an approval card before a command", crop = [409, 145, 1102, 742] },
 ]
