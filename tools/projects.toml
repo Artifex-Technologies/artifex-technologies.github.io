@@ -162,6 +162,7 @@ title = "Starting up"
 shots = [
   { src = "Labyrinth_OS/assets/screenshots/boot-menu.png", caption = "The boot menu: Labyrinth Linux, its advanced options, and the firmware's own entries" },
   { src = "Yggdrasil/assets/screenshots/desktop.png", caption = "The desktop: the top bar, the dock, and notification pop-ups at the bottom right" },
+  { src = "Yggdrasil/assets/screenshots/fastfetch.png", caption = "The terminal: Ghostty showing fastfetch with the Labyrinth emblem" },
 ]
 
 [[project.section]]
