@@ -15,7 +15,7 @@
 
 line = "The apps that come with Labyrinth OS, and ours in Agora, its app store."
 agora_text = "Our own apps in Agora, Labyrinth OS's app store, ready to install in a click. Agora also offers apps from others, such as Krita, Steam and the Proton apps."
-included_text = "Every Labyrinth OS install comes with these, as part of the Yggdrasil desktop. Each opens its screenshots on the Yggdrasil page."
+included_text = "Every Labyrinth OS install comes with these. Each opens its screenshots on the Yggdrasil page."
 
 [[included]]
 name = "Settings"
@@ -59,6 +59,13 @@ line = "The system's logs: errors and warnings, sign-ins, updates and each servi
 shot = "events"
 at = "apps-7"
 
+[[included]]
+name = "Limbo"
+line = "Disposable virtual machines for untrusted apps and files."
+shot = "settings-security"
+at = "security-1"
+alt = "Settings > Security, with Limbo under Sandboxes"
+
 [[agora]]
 slug = "daedalus-cad"
 line = "SketchUp-style 3D modeling and sheet metal."
@@ -74,10 +81,6 @@ line = "A local AI assistant."
 [[agora]]
 slug = "heimdall"
 line = "A security watcher, with or without Sarina."
-
-[[agora]]
-slug = "limbo"
-line = "Disposable virtual machines. Labyrinth OS comes with it; Agora lists it."
 
 [[agora]]
 slug = "kairos"
