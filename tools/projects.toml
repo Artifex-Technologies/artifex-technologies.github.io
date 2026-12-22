@@ -310,6 +310,27 @@ category = "Local AI"
 text = "Quick decisions about a text, with probabilities, on the CPU: yes/no questions, a choice among options, a level on a scale. Norn runs jevos, a small decision model of about 0.9 billion parameters. It is meant as one decision service for Heimdall, Sarina and Icarus."
 
 [[project]]
+slug = "saga"
+name = "Saga"
+repo = "Saga"
+line = "Plain text, Markdown and drawings in tabs, kept as you type."
+category = "Applications"
+text = "Saga is the notes app of Yggdrasil and Labyrinth OS, laid out like Windows 11's Notepad. Every tab is kept on the disk as it is typed, saved to a file or not, and comes back after a restart or a crash. Markdown opens formatted, as its source, or both side by side, and a pen or the mouse can draw on the page. Notes stay ordinary text files: a drawing is kept beside its note in an open format, and what is pasted is always plain text. On Labyrinth OS it comes with the system, as Notes."
+icon = "Saga/docs/icon.svg"
+
+[[project.section]]
+id = "notes"
+title = "Notes"
+shots = [
+  { src = "Saga/docs/screenshots/notes.png", caption = "A Markdown note formatted, beside the sidebar with pinned and recent notes, folders and tags (made-up notes)", crop = [319, 129, 1282, 802] },
+  { src = "Saga/docs/screenshots/notes-draw.png", caption = "Drawing on a note: pen, shapes, arrows, labels and a highlighter", crop = [319, 129, 1282, 802] },
+  { src = "Saga/docs/screenshots/notes-both.png", caption = "Both views: the source on the left, the formatted page on the right", crop = [319, 129, 1282, 802] },
+  { src = "Saga/docs/screenshots/notes-find.png", caption = "Plain text in tabs, with Find and Replace open", crop = [499, 195, 922, 642] },
+  { src = "Saga/docs/screenshots/notes-undo.png", caption = "Undo, for five seconds after closing a tab with unsaved text", crop = [499, 195, 922, 642] },
+  { src = "Saga/docs/screenshots/notes-light.png", caption = "The light style", crop = [319, 129, 1282, 802] },
+]
+
+[[project]]
 slug = "apollo"
 name = "Apollo"
 repo = "Apollo"
