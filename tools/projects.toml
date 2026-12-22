@@ -270,6 +270,18 @@ text = "An operator console for the Flipper Zero, built for authorized penetrati
 icon = "Argus_App/docs/icon.svg"
 get = { label = "Download", href = "https://github.com/Artifex-Technologies/Argus_App#download" }
 
+[[project.section]]
+id = "desktop"
+title = "Desktop app"
+see = { text = "The screenshots show the app's Rust version, which is to replace the one in the download.", href = "https://github.com/Artifex-Technologies/Argus_App/blob/main/docs/RUST_PORT.md" }
+shots = [
+  { src = "Argus_App/docs/screenshots/screen.png", caption = "The Flipper's screen, played live in the app: the main menu of Argus firmware, with a keypad to control the device" },
+  { src = "Argus_App/docs/screenshots/home.png", caption = "The start page with a connected Flipper: its firmware, SD card and radio on the left, the device with its live screen on the right (made-up device)" },
+  { src = "Argus_App/docs/screenshots/files.png", caption = "The file manager on the SD card, with upload, download, rename and delete" },
+  { src = "Argus_App/docs/screenshots/captures.png", caption = "The capture library, filtered by a tag, with the selected remote explained in plain words" },
+  { src = "Argus_App/docs/screenshots/apps.png", caption = "The check-up of the apps on the card, which finds one built for an older firmware" },
+]
+
 [[project]]
 slug = "lykanos"
 tag = "early"
