@@ -336,9 +336,14 @@ APPS_CARD = ('<a class="card wide" href="/applications/"><h3>All applications</h
              'and our apps in Agora, its app store.</p></a>')
 
 
+def in_order(cards, name):
+    """Cards in alphabetical order, the ones with a tag (early, coming soon, preview) after the others."""
+    return sorted(cards, key=lambda c: (bool(c.get("soon") or c.get("tag")), name(c).casefold()))
+
+
 def grouped(index_html, projects, apps):
-    """The landing page with its project list written from the data, one heading per category, its cards in
-    alphabetical order (the All applications card first)."""
+    """The landing page with its project list written from the data, one heading per category, each group's cards
+    `in_order` (the All applications card first)."""
     m = re.search(r'(<section id="projects">\n)(.*?)(</section>)', index_html, re.S)
     names = {p["name"] for p in projects}
     left = [n for n in re.findall(r"<h3>([^<]*)", m.group(2)) if n not in names and n != "All applications"]
@@ -346,7 +351,7 @@ def grouped(index_html, projects, apps):
         sys.exit(f"cards on the landing page with no project in the data: {', '.join(left)}")
     out = []
     for c in CATEGORIES:
-        members = sorted((p for p in projects if p["category"] == c), key=lambda p: p["name"].casefold())
+        members = in_order((p for p in projects if p["category"] == c), lambda p: p["name"])
         group = [card(p) for p in members]
         if c == "Applications" and apps:
             group.insert(0, APPS_CARD)
@@ -378,9 +383,9 @@ def agora_card(a, by_slug):
 def applications(apps, projects, head, foot):
     """applications/index.html: the Included list and the Agora list, as tabs when both have entries."""
     by_slug = {p["slug"]: p for p in projects}
-    # each list in alphabetical order by name, as the landing page's groups are
-    included = sorted(apps.get("included", []), key=lambda a: a["name"].casefold())
-    agora = sorted(apps.get("agora", []), key=lambda a: by_slug.get(a["slug"], {}).get("name", a["slug"]).casefold())
+    # each list in the order of the landing page's groups
+    included = in_order(apps.get("included", []), lambda a: a["name"])
+    agora = in_order(apps.get("agora", []), lambda a: by_slug.get(a["slug"], {}).get("name", a["slug"]))
     lists = [("included", "Included", apps.get("included_text", ""), [included_card(a) for a in included]),
              ("agora", "Agora (App Store)", apps.get("agora_text", ""), [agora_card(a, by_slug) for a in agora])]
     lists = [l for l in lists if l[3]]
