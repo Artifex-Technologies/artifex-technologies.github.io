@@ -350,6 +350,18 @@ category = "Applications"
 text = "Yggdrasil's video app: videos without an account, laid out like Agora. The home page shows the newest videos from your subscriptions, which stay on your computer, next to search, channels, saved videos and history. A video plays in the window, keeps playing small in a corner while you look elsewhere, or pops out to Yggdrasil's player; a video or its sound can be downloaded. Subscriptions come in from NewPipe, FreeTube, OpenTubeX or Google Takeout."
 icon = "Apollo/apollo.svg"
 
+[[project.section]]
+id = "app"
+title = "Screenshots"
+shots = [
+  { src = "Apollo/docs/screenshots/home.png", caption = "Home: the newest video from the subscriptions on a wide card, with the next ones below it (made-up channels and videos)", crop = [319, 129, 1282, 802] },
+  { src = "Apollo/docs/screenshots/playing.png", caption = "A video in the window, paused half-way, with the controls over the picture and its chapters below", crop = [319, 129, 1282, 802] },
+  { src = "Apollo/docs/screenshots/search.png", caption = "Search: the matching channel first, ready to subscribe to, then the videos", crop = [319, 129, 1282, 802] },
+  { src = "Apollo/docs/screenshots/channel.png", caption = "A channel's page, while a video keeps playing small in the corner", crop = [319, 129, 1282, 802] },
+  { src = "Apollo/docs/screenshots/subscriptions.png", caption = "The subscriptions, kept on this computer, and where to bring them in from NewPipe, FreeTube, OpenTubeX or Google Takeout", crop = [319, 129, 1282, 802] },
+  { src = "Apollo/docs/screenshots/home-light.png", caption = "Home in the light style", crop = [319, 129, 1282, 802] },
+]
+
 [[project]]
 slug = "proteus"
 name = "Proteus"
