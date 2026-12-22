@@ -250,8 +250,10 @@ def viewer(p, sec):
             f'<li><a href="#{sid}-{i}"><img src="img/{name}-thumb.webp" width="{tw}" height="{th}" loading="lazy" '
             f'decoding="async" alt="{i}: {cap}"></a></li>')
     title = esc(sec["title"])
+    see = sec.get("see")
+    see = f'<p class="about"><a href="{esc(see["href"])}">{esc(see["text"])}</a></p>\n' if see else ""
     return (f'<section class="shots" id="{sid}" aria-labelledby="{sid}-h">\n'
-            f'<h2 id="{sid}-h">{title}</h2>\n'
+            f'<h2 id="{sid}-h">{title}</h2>\n{see}'
             f'<div class="strip" tabindex="0" role="region" aria-label="{title}: {n} screenshots, scroll sideways">\n'
             + "\n".join(slides) + "\n</div>\n"
             f'<ol class="thumbs" aria-label="{title}: jump to a screenshot">\n' + "\n".join(thumbs) + "\n</ol>\n"
@@ -354,11 +356,12 @@ def grouped(index_html, projects, apps):
 
 
 def included_card(a):
-    d, shot = ROOT / "projects" / "yggdrasil" / "img", esc(a["shot"])
+    slug = a.get("page", "yggdrasil")
+    d, shot = ROOT / "projects" / slug / "img", esc(a["shot"])
     w, h = webp_size(d / f'{a["shot"]}-thumb.webp')
     fw, _ = webp_size(d / f'{a["shot"]}.webp')
-    src = f'/projects/yggdrasil/img/{shot}'
-    return (f'<a class="card app" href="/projects/yggdrasil/#{esc(a["at"])}"><span class="frame">'
+    src = f'/projects/{slug}/img/{shot}'
+    return (f'<a class="card app" href="/projects/{slug}/#{esc(a["at"])}"><span class="frame">'
             f'<img src="{src}-thumb.webp" srcset="{src}-thumb.webp {w}w, {src}.webp {fw}w" '
             f'sizes="(max-width:40rem) 90vw, 19rem" width="{w}" height="{h}" loading="lazy" '
             f'decoding="async" alt="{esc(a.get("alt", a["name"]))}"></span>'

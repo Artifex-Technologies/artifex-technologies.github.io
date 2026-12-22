@@ -5,8 +5,9 @@
 # [[included]]                      # an app every Labyrinth OS install comes with (in profile/packages.base)
 # name = "Notes"
 # line = "One plain line."
-# shot = "notes"                    # a picture already on the Yggdrasil page: projects/yggdrasil/img/<shot>-thumb.webp
-# at = "apps-10"                    # that picture's slide on the Yggdrasil page, which the card links to
+# shot = "notes"                    # a picture already on a project's page: projects/<page>/img/<shot>-thumb.webp
+# at = "notes-1"                    # that picture's slide on the page, which the card links to
+# page = "saga"                     # optional; the project whose page it is (default: yggdrasil)
 #
 # [[agora]]                         # one of our public apps in Agora's catalogue; it needs a project page
 # slug = "daedalus-cad"             # its slug in projects.toml (name and icon come from there)
@@ -15,7 +16,7 @@
 
 line = "The apps that come with Labyrinth OS, and ours in Agora, its app store."
 agora_text = "Our own apps in Agora, Labyrinth OS's app store, ready to install in a click. Agora also offers apps from others, such as Krita, Steam and the Proton apps."
-included_text = "Every Labyrinth OS install comes with these. Each opens its screenshots on the Yggdrasil page."
+included_text = "Every Labyrinth OS install comes with these. Each opens its screenshots."
 
 [[included]]
 name = "Settings"
@@ -37,15 +38,16 @@ at = "apps-4"
 
 [[included]]
 name = "Notes"
-line = "Plain text and Markdown in tabs, kept as you type."
+line = "Plain text, Markdown and drawings in tabs, kept as you type."
 shot = "notes"
-at = "apps-10"
+at = "notes-1"
+page = "saga"
 
 [[included]]
 name = "Calculator"
 line = "Standard with history, scientific when widened."
 shot = "calculator"
-at = "apps-14"
+at = "apps-10"
 
 [[included]]
 name = "Task Manager"

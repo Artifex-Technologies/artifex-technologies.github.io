@@ -20,6 +20,7 @@
 # [[project.section]]               # optional; one screenshot viewer each, in this order
 # id = "desktop"                    # unique on the page; the slides are desktop-1, desktop-2, ...
 # title = "The desktop"
+# see = { text = "A line with a link", href = "/projects/other/" }     # optional; under the section's title
 # shots = [
 #   { src = "Example_Repo/assets/screenshots/desktop.png", caption = "What the picture shows" },
 # ]
@@ -60,6 +61,7 @@ shots = [
 [[project.section]]
 id = "apps"
 title = "Apps"
+see = { text = "Notes is Saga, which has a page of its own", href = "/projects/saga/" }
 shots = [
   { src = "Yggdrasil/assets/screenshots/minos-explorer.png", caption = "Minos, the file manager: tabs, places and details", crop = [359, 135, 1202, 762] },
   { src = "Yggdrasil/assets/screenshots/minos-privacy-menu.png", caption = "Minos: right-click, Scrub location sounds and Remove hidden info", crop = [359, 135, 1202, 762] },
@@ -70,10 +72,6 @@ shots = [
   { src = "Yggdrasil/assets/screenshots/events.png", caption = "The Event Viewer: the System log (made-up entries)", crop = [369, 135, 1182, 762] },
   { src = "Yggdrasil/assets/screenshots/events-security.png", caption = "The Event Viewer: Security, an entry's details open", crop = [369, 135, 1182, 762] },
   { src = "Yggdrasil/assets/screenshots/events-setup-light.png", caption = "The Event Viewer: Setup, in the light style", crop = [369, 135, 1182, 762] },
-  { src = "Yggdrasil/assets/screenshots/notes.png", caption = "Notes, finding and replacing", crop = [499, 195, 922, 642] },
-  { src = "Yggdrasil/assets/screenshots/notes-light.png", caption = "Notes in the light style", crop = [499, 195, 922, 642] },
-  { src = "Yggdrasil/assets/screenshots/notes-markdown.png", caption = "Notes showing a Markdown file formatted", crop = [499, 195, 922, 642] },
-  { src = "Yggdrasil/assets/screenshots/notes-markdown-source.png", caption = "The same file as Markdown source, after Ctrl+E", crop = [499, 195, 922, 642] },
   { src = "Yggdrasil/assets/screenshots/calculator.png", caption = "The calculator", crop = [759, 195, 402, 642] },
   { src = "Yggdrasil/assets/screenshots/sarina.png", caption = "Sarina's window: a run waiting on an approval card before a command", crop = [409, 145, 1102, 742] },
 ]
