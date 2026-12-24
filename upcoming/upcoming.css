@@ -57,7 +57,6 @@ output{font-weight:700;min-width:3.2em;display:inline-block}
 .roll>div{position:relative;display:inline-block;vertical-align:top}
 .roll img{display:block;image-rendering:pixelated;max-width:none}
 .roll:focus-visible{outline-offset:-3px}
-#ring{position:absolute;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 3px #a92f1b,0 0 0 2000px rgba(6,10,24,.42);pointer-events:none}
 .cap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 32px;align-items:start;padding-top:18px}
 .cap h2{margin-bottom:6px}.cap p{color:var(--on);max-width:68ch}.cap p+p{margin-top:8px}.cap #pnote{color:var(--on-soft);font-size:16px}.cap #pwhy{font-weight:600}
 .cap .seg{padding-top:4px}

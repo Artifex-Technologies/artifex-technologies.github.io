@@ -35,16 +35,13 @@ function paintWall(){const p=PICS[S.scene],w=$('#wall'),src=p?p.img:url(purple);
  const k=desk.clientHeight/360,v=desk.clientWidth/k,x=Math.max(0,Math.min(860-v,v<=330?p.xp+(240-v)/2:p.x9+320-v/2));w.style.left=(v>=860?(desk.clientWidth-860*k)/2:-x*k)+'px'}
 
 /* ---------- the pictures above ---------- */
-let found=false;
 function paintPic(jump){const p=PICS[S.pic],roll=$('#roll'),w=roll.clientWidth,k=w<900?1:w<2600?2:3,b=$('#big');
- if(b.dataset.id!==S.pic){b.dataset.id=S.pic;b.src=p.img;b.alt=p.alt;found=false;jump=1}
+ if(b.dataset.id!==S.pic){b.dataset.id=S.pic;b.src=p.img;b.alt=p.alt;jump=1}
  b.width=860*k;b.height=360*k;$('#ptitle').textContent=p.town;const why=p.why;$('#pwhy').textContent=why;$('#pwhy').hidden=!why;$('#pline').textContent=p.line;$('#pnote').textContent=p.note;
- const f=$('#find'),r=$('#ring'),d=34*k;f.textContent=found?'Hide the ring':p.find;f.setAttribute('aria-pressed',found);r.hidden=!found;r.style.cssText=`width:${d}px;height:${d}px;left:${p.where[0]*k-d/2}px;top:${p.where[1]*k-d/2}px`;
- if(jump){const x=(found?p.where[0]*k:w<900?(p.xp+120)*k:430*k)-w/2;roll.scrollTo({left:x,behavior:found&&!still.matches?'smooth':'instant'})}
+ if(jump)roll.scrollTo({left:(w<900?(p.xp+120)*k:430*k)-w/2,behavior:'instant'});
  $$('#picks a').forEach(q=>q.dataset.id===S.pic?q.setAttribute('aria-current','true'):q.removeAttribute('aria-current'))}
 $('#scenes').innerHTML=Object.entries(PICS).map(([k,p])=>`<button class="b" value="${k}">${p.town}</button>`).join('')+'<button class="b" value="purple">Current wallpaper</button>';
 $('#picks').onclick=e=>{const b=e.target.closest('a');if(!b||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();S.pic=S.scene=b.dataset.id;paint();$('#roll').scrollIntoView({block:'nearest',behavior:still.matches?'instant':'smooth'})};
-$('#find').onclick=()=>{found=!found;paintPic(found)};
 
 /* asanoha: a grid of equal triangles, each joined from its middle to its corners */
 function asanoha(c,w,row){const s=78,h=s*Math.sqrt(3)/2,H=2*h,m=s/2;const L=[[0,0,s,0],[0,h,s,h],[0,0,m,h],[s,0,m,h],[0,H,m,h],[s,H,m,h],
