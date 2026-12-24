@@ -348,6 +348,10 @@ canvas{display:block;flex:none}
 .daypic .in{padding-block:18px 48px}
 .up .daypic h2{margin:28px 0 8px}
 .daypic p{color:var(--on);max-width:68ch}.daypic p+p{margin-top:8px}.daypic .dsun{color:var(--on-soft);font-size:16px}
+.dpicks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(30%,190px),1fr));gap:14px;padding-top:24px}
+.dpicks button{padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:600;text-align:left;border-radius:4px;cursor:pointer}
+.dpicks img{width:100%;height:auto;display:block;border-radius:4px;margin-bottom:7px;image-rendering:pixelated}
+.dpicks [aria-pressed=true] img{outline:3px solid var(--on);outline-offset:3px}.dpicks [aria-busy=true] img{opacity:.55}
 .daybar{display:flex;align-items:center;gap:16px;margin-bottom:12px}
 .daybar output{font-weight:700;font-size:1.3rem;font-variant-numeric:tabular-nums;min-width:5em;text-align:right}
 .daybar .b{min-width:8.6em}
@@ -356,6 +360,6 @@ canvas{display:block;flex:none}
 .daybar input::-moz-range-track{height:14px;border-radius:8px;background:var(--sky,var(--line));border:1px solid #ffffff40}
 .daybar input::-webkit-slider-thumb{appearance:none;width:12px;height:32px;margin-top:-9px;border-radius:6px;background:#fff;border:2px solid #1b1233}
 .daybar input::-moz-range-thumb{width:10px;height:28px;border-radius:6px;background:#fff;border:2px solid #1b1233}
-@media (max-width:680px){.daypic canvas{aspect-ratio:240/300;object-position:74% 0}.daybar{flex-wrap:wrap}.daybar input{order:3;flex-basis:100%}.daybar .b{flex:1}#dphase{flex-wrap:nowrap;gap:5px}#dphase .b{flex:1 1 auto;padding-inline:4px;font-size:15px}}
+@media (max-width:680px){.daypic canvas{aspect-ratio:240/300;object-position:var(--pos,74%) 0}.daybar{flex-wrap:wrap}.daybar input{order:3;flex-basis:100%}.daybar .b{flex:1}#dphase{flex-wrap:nowrap;gap:5px}#dphase .b{flex:1 1 auto;padding-inline:4px;font-size:15px}}
 .still .up *,.still .up *::before,.still .up *::after{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){html:not(.js) .up *{animation:none!important;transition:none!important}}
