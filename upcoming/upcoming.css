@@ -94,7 +94,7 @@ output{font-weight:700;min-width:3.2em;display:inline-block}
 
 .bar{position:absolute;z-index:6;inset:4px 6px auto;height:26px;display:flex;gap:6px;align-items:center}
 .pill{height:26px;padding:0 9px;border-radius:9px;display:flex;align-items:center;gap:7px;background:var(--tint);font-weight:600;font-size:13.5px;white-space:nowrap;flex:none;position:relative}
-button.pill::after{content:"";position:absolute;inset:-9px -4px}#menub[aria-expanded=true]{background:var(--strong);color:var(--onstrong)}
+button.pill::after{content:"";position:absolute;inset:-9px -4px}
 .pill b{background:var(--strong);color:var(--onstrong);border-radius:6px;padding:0 6px;line-height:19px}
 .pill i{font-style:normal;opacity:.75}
 .sp{flex:1}
