@@ -99,21 +99,23 @@ function edges(){const e={t:0,r:0,b:0,l:0};if(S.layout==='mac'){e.t=30;if(!hid()
 
 /* ---------- bar, dock, taskbar ---------- */
 const extra=['shield','game','weather'],sys={wifi:'Network',shield:'Security',game:'Games',weather:'Weather',sound:'Sound',batt:'Battery'};
-const apps=[['Minos','#2d5596','minos',1],['Browser','#d0502f','globe',1],['Terminal','#141b30','term',1],['Saga','#d79a2b','saga',1],['Music','#b93a56','note',0],['Agora','#7a56c8','agora',0],['Daedalus','#23736f','daedalus',0],['Calculator','#4a5a3c','calc',0,1],['Settings','#56617c','gear',0],['Trash','','trash',0,2]];
+const apps=[['Minos','#2d5596','minos',1],['Browser','#d0502f','globe',1],['Terminal','#141b30','term',1],['Saga','#d79a2b','saga',1],['Music','#b93a56','note',0],['Agora','#7a56c8','agora',0],['Daedalus','#23736f','daedalus',0],['Calculator','#4a5a3c','calc',1,1],['Settings','#56617c','gear',0],['Trash','','trash',0,2]];
 const tile=([n,c,g])=>`<svg viewBox="0 0 64 64">${c?`<rect x="2" y="2" width="60" height="60" rx="17" fill="${c}"/><path d="M19 2h26a17 17 0 0 1 17 17v13H2V19A17 17 0 0 1 19 2Z" fill="#fff" opacity=".1"/>`:''}<use href="#${g}" x="${c?15:9}" y="${c?15:9}" width="${c?34:46}" height="${c?34:46}" style="color:${c?'#fff':'inherit'}"/></svg>`;
 const dock=$('#dock'),shelf=$('.shelf'),tip=$('#tip');
-let mine=[],t=0,want=0,px=0,raf=0,last=0,over=-1;
-function fillDock(){const narrow=desk.clientWidth<=680;mine=apps.filter((a,i)=>!narrow||![2,5,6,7].includes(i));$$('button',dock).forEach(b=>b.remove());
+/* three parts with a line between them: pinned apps, open ones that are not pinned, the Trash */
+const part=a=>a[4]||0,docked=()=>apps.filter(a=>part(a)!==1||a[3]).sort((a,b)=>part(a)-part(b));
+let mine=[],spot=[],t=0,want=0,px=0,raf=0,last=0,over=-1;
+function fillDock(){const narrow=desk.clientWidth<=680;mine=docked().filter(a=>!narrow||![2,4,5,6].includes(apps.indexOf(a)));$$('button,i',dock).forEach(b=>b.remove());
  mine.forEach((a,i)=>{const b=document.createElement('button');b.innerHTML=tile(a);b.setAttribute('aria-label',a[0]);if(a[3])b.className='run';dock.append(b);
-  b.onfocus=()=>{if(b.matches(':focus-visible')){px=rest(i);want=1;go()}};b.onblur=()=>{want=0;go()};b.onclick=()=>launch(i)});place()}
-const G=8,size=()=>desk.clientWidth<=680?42:48,left=()=>(dock.clientWidth-mine.length*(size()+G)+G)/2,rest=i=>left()+i*(size()+G)+size()/2;
+  b.onfocus=()=>{if(b.matches(':focus-visible')){px=rest(i);want=1;go()}};b.onblur=()=>{want=0;go()};b.onclick=()=>launch(i);if(i&&part(mine[i-1])!==part(a))b.before(document.createElement('i'))});place()}
+const G=8,LINE=11,size=()=>desk.clientWidth<=680?42:48,left=()=>(dock.clientWidth-spot.at(-1)-size())/2,rest=i=>left()+spot[i]+size()/2;
 function launch(i){const b=$$('button',dock)[i];if(!b)return;mine[i][3]=1;b.classList.add('run','hop');setTimeout(()=>b.classList.remove('hop'),700)}
 /* the size of an icon falls off with the distance of the pointer as a squared cosine; the spot under the pointer stays under it */
-function place(){const b=size(),n=mine.length,step=b+G,L=left(),max=still.matches?1:S.grow,grow=1+(max-1)*(t*t*(3-2*t)),reach=2.7*step,p=px-L;
- const w=mine.map((_,i)=>{const d=Math.abs(p-i*step-b/2);return b*(1+(grow-1)*(d<reach?Math.cos(d/reach*Math.PI/2)**2:0))});
- const q=Math.max(0,Math.min(p,n*step-G)),k=Math.min(n-1,q/step|0),f=q-k*step;let x=L+q-Math.min(f,b)/b*w[k]-Math.max(0,f-b);for(let i=0;i<k;i++)x-=w[i]+G;
- const from=x,big=b*2.2;over=want?k:-1;
- $$('button',dock).forEach((e,i)=>{e.style.width=e.style.height=big+'px';e.style.transform=`translateX(${x.toFixed(2)}px) scale(${(w[i]/big).toFixed(4)})`;if(i===over){tip.textContent=mine[i][0];tip.style.transform=`translate(calc(${(x+w[i]/2).toFixed(1)}px - 50%),${-(26+w[i])}px)`}x+=w[i]+G});
+function place(){const b=size(),n=mine.length,step=b+G;let far=0;spot=mine.map((a,i)=>i?far+=step+(part(mine[i-1])!==part(a)?LINE:0):0);const L=left(),gap=i=>i<n-1?spot[i+1]-spot[i]-b:G,max=still.matches?1:S.grow,grow=1+(max-1)*(t*t*(3-2*t)),reach=2.7*step,p=px-L;
+ const w=mine.map((_,i)=>{const d=Math.abs(p-spot[i]-b/2);return b*(1+(grow-1)*(d<reach?Math.cos(d/reach*Math.PI/2)**2:0))});
+ const q=Math.max(0,Math.min(p,spot[n-1]+b)),k=spot.findLastIndex(s=>s<=q),f=q-spot[k];let x=L+q-Math.min(f,b)/b*w[k]-Math.max(0,f-b);for(let i=0;i<k;i++)x-=w[i]+gap(i);
+ const from=x,big=b*2.2,lines=$$('i',dock);let l=0;over=want?k:-1;
+ $$('button',dock).forEach((e,i)=>{e.style.width=e.style.height=big+'px';e.style.transform=`translateX(${x.toFixed(2)}px) scale(${(w[i]/big).toFixed(4)})`;if(i===over){tip.textContent=mine[i][0];tip.style.transform=`translate(calc(${(x+w[i]/2).toFixed(1)}px - 50%),${-(26+w[i])}px)`}x+=w[i]+gap(i);if(gap(i)>G)lines[l++].style.transform=`translateX(${(x-gap(i)/2).toFixed(1)}px)`});
  tip.style.opacity=want?1:0;shelf.style.left=from-11+'px';shelf.style.width=x-G-from+22+'px'}
 function go(){if(!raf){last=performance.now();raf=requestAnimationFrame(tick)}}
 function tick(now){const d=(now-last)/130;last=now;t=still.matches?want:want>t?Math.min(want,t+d):Math.max(want,t-d);place();raf=t===want?0:requestAnimationFrame(tick)}
@@ -125,7 +127,7 @@ for(const n of['pointerleave','pointerup','pointercancel'])dock.addEventListener
 function paintBar(){const ic=(k,tag='span')=>`<${tag} class="pill" title="${sys[k]}">${use(k)}</${tag}>`,out=Object.keys(sys).filter(k=>!S.folds.includes(k)),narrow=desk.clientWidth<=680;
  $('#folded').innerHTML=S.folds.map(k=>ic(k)).join('');$('#stay').innerHTML=out.map(k=>ic(k)).join('');$('#stay2').innerHTML=extra.filter(k=>!S.folds.includes(k)).map(k=>use(k)).join('');$('#unfold2').hidden=!extra.some(k=>S.folds.includes(k));
  $('#status').innerHTML=(S.on.wifi?use('wifi'):use('plane'))+use(S.mute||!S.vol?'quiet':'sound')+use('batt');
- $('#apps').innerHTML=`<button class="a" id="startb" type="button" data-card="start" aria-label="Start menu"><svg class="i f" viewBox="0 0 24 24" style="color:var(--acc)"><use href="#logo"/></svg></button>`+apps.map((a,i)=>[a,i]).filter(([a])=>!a[4]||a[4]===1&&a[3]).map(([a,i])=>`<button class="a${a[3]?' run':''}${S.lit===i?' on':''}" type="button" value="${i}" aria-label="${a[0]}" aria-pressed="${S.lit===i}">${tile(a)}</button>`).join('');
+ $('#apps').innerHTML=`<button class="a" id="startb" type="button" data-card="start" aria-label="Start menu"><svg class="i f" viewBox="0 0 24 24" style="color:var(--acc)"><use href="#logo"/></svg></button>`+docked().filter(a=>part(a)<2).map(a=>[a,apps.indexOf(a)]).map(([a,i])=>`<button class="a${a[3]?' run':''}${S.lit===i?' on':''}" type="button" value="${i}" aria-label="${a[0]}" aria-pressed="${S.lit===i}">${tile(a)}</button>`).join('');
  $$('#which button').forEach(b=>b.remove());$('#which').insertAdjacentHTML('beforeend',Object.keys(sys).map(k=>`<button class="b" value="${k}" aria-pressed="${S.folds.includes(k)}">${sys[k]}</button>`).join(''))}
 
 /* ---------- Fylgja ---------- */
