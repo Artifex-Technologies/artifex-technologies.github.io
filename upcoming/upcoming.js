@@ -4,6 +4,7 @@ const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelecto
 const still={matches:false};
 let S={layout:'mac',tab:{mac:'dock',win:'task'},tile:'0',edge:'bottom',align:'center',hide:'0',hide2:'0',card:'',find:'',lit:-1,look:'auto',accent:'auto',door:'rain',head:false,bright:100,vol:60,mute:false,dnd:false,left:0,mins:30,mo:0,
  on:{wifi:true,bt:true,plane:false,save:false,night:false,dark:true},notes:[0,1,2],scene:'yakushima',pic:'yakushima',fy:'island',names:'0',idle:'blank',play:true,grow:1.5,fold:'1',glass:'1',wins:'1',rec:false,timer:false,
+ lay:'even',recent:'1',short:['files','down','gear'],all:false,box:null,form:'small',kind:'All',page:0,pins:[0,1,10,3,{name:'Media',apps:[16,15,4,17]},5,6,14,11,2,7,8,12,18,25],
  folds:['wifi','shield','game','weather','sound','batt'],w:['clock','weather','sun','next','batt','media','month','system']};
 const PICS=JSON.parse($('#pics').textContent);
 const root=document.documentElement,bar=()=>root.style.setProperty('--sb',innerWidth-root.clientWidth+'px');root.classList.add('js');bar();addEventListener('resize',bar);
@@ -87,8 +88,8 @@ media:['Music',1,()=>`<div class="row" style="justify-content:flex-start"><svg c
 system:['System',1,()=>`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:auto 0;text-align:center">${[[18,'#6fb7ff','CPU'],[50,'#c79bff','GPU'],[73,'#5fe08f','Memory'],[41,'#ffb95e','Disk']].map(([p,c,n])=>`<div>${ring(p,c,`<text x="22" y="26">${p}</text>`).replace('width="52" height="52"','style="width:min(100%,58px);margin:auto"')}<em>${n}</em></div>`).join('')}</div>`],
 world:['Three cities',1,d=>`<div style="display:grid;grid-template-columns:repeat(3,1fr);margin:auto 0;text-align:center">${[['Athens','Europe/Athens'],['Reykjavík','Atlantic/Reykjavik'],['Kyoto','Asia/Tokyo']].map(([n,z])=>{const[h,m]=new Intl.DateTimeFormat('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit'}).format(d).split(':').map(Number);return`<div><svg viewBox="0 0 44 44" style="width:min(80%,56px);margin:auto"><circle cx="22" cy="22" r="20" fill="${h>6&&h<18?'#f3ecdf':'#1a2547'}" stroke="rgba(255,255,255,.4)"/><g stroke="${h>6&&h<18?'#1a2547':'#fff'}" stroke-linecap="round"><path d="M22 22V13" stroke-width="3" transform="rotate(${h*30+m/2} 22 22)"/><path d="M22 22V8" stroke-width="2" transform="rotate(${m*6} 22 22)"/></g></svg>${two(h)}:${two(m)}<br><em>${n}</em></div>`}).join('')}</div>`],
 note:['Note',0,()=>`<span class="acc">Gate</span><em style="line-height:1.4">Cedar boards<br>Black hinges<br>Ask about the lattice</em>`]};
-function paintWidgets(){const d=new Date(),g=$('#wg'),tall=desk.clientWidth<=680;let list=S.w;
- g.innerHTML=list.map(k=>`<div class="w glass${W[k][1]?' m':''}">${W[k][2](d)}</div>`).join('');fit()}
+function paintWidgets(){const d=new Date(),g=$('#wg');
+ g.innerHTML=S.w.map(k=>`<div class="w glass${W[k][1]?' m':''}">${W[k][2](d)}</div>`).join('');fit()}
 /* only whole rows that have room above the dock or the taskbar */
 function fit(){const g=$('#wg'),end=desk.clientHeight-(desk.clientWidth<=680?S.layout==='mac'?228:210:edges().b+10);
  $$('.w',g).forEach(w=>w.style.display='');$$('.w',g).forEach(w=>{if(g.offsetTop+w.offsetTop+w.offsetHeight>end)w.style.display='none'})}
@@ -99,17 +100,21 @@ function edges(){const e={t:0,r:0,b:0,l:0};if(S.layout==='mac'){e.t=30;if(!hid()
 
 /* ---------- bar, dock, taskbar ---------- */
 const extra=['shield','game','weather'],sys={wifi:'Network',shield:'Security',game:'Games',weather:'Weather',sound:'Sound',batt:'Battery'};
-const apps=[['Minos','#2d5596','minos',1],['Browser','#d0502f','globe',1],['Terminal','#141b30','term',1],['Saga','#d79a2b','saga',1],['Music','#b93a56','note',0],['Agora','#7a56c8','agora',0],['Daedalus','#23736f','daedalus',0],['Calculator','#4a5a3c','calc',1,1],['Settings','#56617c','gear',0],['Trash','','trash',0,2]];
+const apps=[['Minos','#2d5596','minos',1,0,'System'],['Browser','#d0502f','globe',1,0,'Internet'],['Terminal','#141b30','term',1,0,'System'],['Saga','#d79a2b','saga',1,0,'Office'],['Music','#b93a56','note',0,0,'Media'],['Agora','#7a56c8','agora',0,0,'System'],['Daedalus','#23736f','daedalus',0,0,'Design'],['Calculator','#4a5a3c','calc',1,1,'Office'],['Settings','#56617c','gear',0,0,'System'],['Trash','','trash',0,2],
+ ...[['Mail','#2f74c9','mail','Internet'],['Maps','#3a8a58','pin','Internet'],['Messages','#2b8f86','chat','Internet'],['Reader','#8a5a34','book','Office'],['Calendar','#c2443c','days','Office'],['Camera','#3b4458','cam','Media'],['Photos','#a94f8c','photo','Media'],['Apollo','#5b3fa6','apollo','Media'],['Chess','#6b5140','pawn','Games'],['Cards','#2f7d4a','cards','Games'],['Blocks','#b8691b','blocks','Games'],
+  ['Paint','#9a4a9e','paint','Design'],['Sarina','#3a2a63','sarina','Tools'],['Icarus','#8f3140','icarus','Tools'],['Clock','#2b3a5c','clock','Tools'],['Task Manager','#2a7580','chart','System'],['Event Viewer','#646a7c','logs','System'],['Limbo','#4a3f95','limbo','System']].map(([n,c,g,k])=>[n,c,g,0,1,k])];
 const tile=([n,c,g])=>`<svg viewBox="0 0 64 64">${c?`<rect x="2" y="2" width="60" height="60" rx="17" fill="${c}"/><path d="M19 2h26a17 17 0 0 1 17 17v13H2V19A17 17 0 0 1 19 2Z" fill="#fff" opacity=".1"/>`:''}<use href="#${g}" x="${c?15:9}" y="${c?15:9}" width="${c?34:46}" height="${c?34:46}" style="color:${c?'#fff':'inherit'}"/></svg>`;
 const dock=$('#dock'),shelf=$('.shelf'),tip=$('#tip');
 /* three parts with a line between them: pinned apps, open ones that are not pinned, the Trash */
-const part=a=>a[4]||0,docked=()=>apps.filter(a=>part(a)!==1||a[3]).sort((a,b)=>part(a)-part(b));
+const part=a=>a[4]||0,docked=()=>apps.filter(a=>part(a)!==1||a[3]).sort((a,b)=>part(a)-part(b)||(part(a)===1?a[3]-b[3]:0));
+/* an app starts: the open ones that are not pinned stand in the order they were opened in */
+let starts=1,newest;const begin=a=>{newest=a;a.on=1;a[3]||=++starts};
 let mine=[],spot=[],t=0,want=0,px=0,raf=0,last=0,over=-1;
-function fillDock(){const narrow=desk.clientWidth<=680;mine=docked().filter(a=>!narrow||![2,4,5,6].includes(apps.indexOf(a)));$$('button,i',dock).forEach(b=>b.remove());
+function fillDock(){const spare=a=>part(a)===1||desk.clientWidth<=680&&[2,4,5,6].includes(apps.indexOf(a));mine=docked().filter(a=>part(a)||a.on||!spare(a));/* what has no room: the app that is open the longest, then the last pinned one, never the one just started */while(mine.length*(size()+G)+2*LINE>desk.clientWidth-14){const q=mine.filter(a=>a!==newest&&part(a)<2),o=q.filter(spare).sort((a,b)=>a[3]-b[3])[0]||q.at(-1);if(!o)break;mine.splice(mine.indexOf(o),1)}$$('button,i',dock).forEach(b=>b.remove());
  mine.forEach((a,i)=>{const b=document.createElement('button');b.innerHTML=tile(a);b.setAttribute('aria-label',a[0]);if(a[3])b.className='run';dock.append(b);
   b.onfocus=()=>{if(b.matches(':focus-visible')){px=rest(i);want=1;go()}};b.onblur=()=>{want=0;go()};b.onclick=()=>launch(i);if(i&&part(mine[i-1])!==part(a))b.before(document.createElement('i'))});place()}
 const G=8,LINE=11,size=()=>desk.clientWidth<=680?42:48,left=()=>(dock.clientWidth-spot.at(-1)-size())/2,rest=i=>left()+spot[i]+size()/2;
-function launch(i){const b=$$('button',dock)[i];if(!b)return;mine[i][3]=1;b.classList.add('run','hop');setTimeout(()=>b.classList.remove('hop'),700)}
+function launch(i){const b=$$('button',dock)[i];if(!b)return;begin(mine[i]);b.classList.add('run','hop');setTimeout(()=>b.classList.remove('hop'),700);if(hid()){peek(true);setTimeout(leave,500)}}
 /* the size of an icon falls off with the distance of the pointer as a squared cosine; the spot under the pointer stays under it */
 function place(){const b=size(),n=mine.length,step=b+G;let far=0;spot=mine.map((a,i)=>i?far+=step+(part(mine[i-1])!==part(a)?LINE:0):0);const L=left(),gap=i=>i<n-1?spot[i+1]-spot[i]-b:G,max=still.matches?1:S.grow,grow=1+(max-1)*(t*t*(3-2*t)),reach=2.7*step,p=px-L;
  const w=mine.map((_,i)=>{const d=Math.abs(p-spot[i]-b/2);return b*(1+(grow-1)*(d<reach?Math.cos(d/reach*Math.PI/2)**2:0))});
@@ -138,10 +143,12 @@ function room(need){const wd=q=>$(q).offsetWidth,narrow=desk.clientWidth<=680,d=
  d.narrow=narrow?'1':'0';d.few='0';d.short=d.under=narrow?'1':'0';if(!narrow&&free($('#folded').scrollWidth+6)<need)d.under='1';
  for(const k of['short','few'])if(free(0)<need)d[k]='1';return free(0)-(d.under==='0'&&S.fold==='0'?$('#folded').scrollWidth*2+12:0)}
 /* what lasts stands in the island itself while nothing plays, else in a circle beside it */
-const lasts=()=>S.play?'song':S.head?'buds':S.dnd?'moon':'rest',beside2=()=>{const f=say||lasts();return{second:S.timer,budsb:S.head&&f!=='buds'&&f!=='head',moonb:S.dnd&&f!=='moon'&&f!=='dnd'}};
+const lasts=()=>S.play?'song':S.head?'buds':S.dnd?'moon':'rest',beside2=()=>{const f=say||lasts(),by={moonb:S.dnd&&f!=='moon'&&f!=='dnd',budsb:S.head&&f!=='buds'&&f!=='head',second:S.timer};let n=less;for(const k in by)if(n&&by[k]){by[k]=false;n--}return by};
+/* how many of them a narrow taskbar has no room for */
+let less=0;
 /* the room those circles take */
 const circles=()=>Object.values(beside2()).filter(Boolean).length*33;
-function paintFy(){const win=S.layout==='win',v=side(),f=say||lasts(),narrow=desk.clientWidth<=680;let name=S.names==='1',w,h=36,tight=v;
+function paintFy(){const win=S.layout==='win',v=side(),f=say||lasts(),narrow=desk.clientWidth<=680;let name=S.names==='1',w,h=36,tight=v;less=0;if(win&&!v)while(circles()&&place2(({rest:44,buds:36,moon:36}[f]||80)+circles())<0)less++;
  const by=beside2();for(const k in by)$('#'+k).hidden=!by[k];{const small=$$('.second',fy),shown=small.filter(e=>!e.hidden);small.forEach(e=>e.classList.toggle('last',e===shown.at(-1)));fy.classList.toggle('more',!!shown.length)}const bare=!win&&S.fy==='notch'&&f==='rest'&&S.idle==='blank'&&circles()>0;fy.classList.toggle('bare',bare);$('#dndword').textContent=S.dnd?'On':'Off';fy.dataset.idle=S.idle;$$('[data-hold]').forEach(b=>b.setAttribute('aria-pressed',S[b.dataset.hold]));$('#fyname').style.display=name&&!v?'':'none';
  if(win){if(fy.parentNode!==$('#tf'))$('#tf').append(fy);const more=circles(),full={rest:44,song:name?236:80,head:186,buds:36,dnd:186,moon:36,low:196}[f];
   if(v){w=48;h={rest:44,song:62,moon:36,buds:36}[f]||58}else w=full;
@@ -156,7 +163,7 @@ function paintFy(){const win=S.layout==='win',v=side(),f=say||lasts(),narrow=des
  $$('.pp use').forEach(u=>u.setAttribute('href',S.play?'#pause':'#play'));$$('.pp').forEach(b=>b.setAttribute('aria-label',S.play?'Pause':'Play'));$('#playb').textContent=S.play?'Pause the song':'Play a song';$('#timer').setAttribute('aria-pressed',S.timer);run()}
 /* the taskbar's apps: as many as fit beside the far end, in the middle or at the start; need = what Fylgja takes at least; gives the room that is left */
 function place2(need){const t=$('#task'),a=$('#apps'),e=$('#end'),tf=$('#tf'),v=side(),n=v?'offsetHeight':'offsetWidth',L=v?t.clientHeight:t.clientWidth,rest=e[n]-tf[n]+(need||tf[n]),list=$$('.a',a);
- if(need){list.forEach(b=>b.hidden=false);for(let i=list.length-1;i>0&&a[n]+rest+22>L;i--)list[i].hidden=true}
+ if(need){list.forEach(b=>b.hidden=false);for(let i=list.length-1;i>0&&a[n]+rest+22>L;i--)if(!list[i].matches('.on'))list[i].hidden=true}
  const p=Math.max(6,S.align==='center'?Math.min((L-a[n])/2,L-rest-a[n]-16):6);if(!need)a.style.transform=v?`translateY(${p}px)`:`translateX(${p}px)`;return L-a[n]-rest-22}
 /* the place of a card of w x h beside the taskbar, at the button whose middle is x, y */
 function beside(x,y,w,h){const W=desk.clientWidth,H=desk.clientHeight,k=thick()+8,mid=(c,s,all)=>Math.max(8,Math.min(all-s-8,c-s/2));
@@ -183,10 +190,39 @@ function tell(k){say=k;open=false;paintFy();clearTimeout(sayT);sayT=setTimeout((
 const NOTES=[['Agora','Updates are installed','Restart to finish.'],['Calendar','Tea with the carpenter','Today'],['Weather','Rain tonight','From 21:00. Take an umbrella.']];
 const TILES={wifi:['Wi-Fi','wifi'],bt:['Bluetooth','bt'],plane:['Airplane mode','plane'],save:['Energy saver','leaf'],night:['Night light','moon'],dark:['Dark mode','half']};
 const x9='<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',arrow=(d,k,n)=>`<button class="ar" type="button" data-do="${k}" aria-label="${n}"><svg class="i" viewBox="0 0 24 24"><path d="${d}"/></svg></button>`;
-const found2=()=>{const q=S.find.trim().toLowerCase();return apps.map((a,i)=>[a,i]).filter(([a])=>a[4]!==2&&a[0].toLowerCase().includes(q)).sort((a,b)=>a[0][0].localeCompare(b[0][0]))};
-const appList=()=>found2().map(([a,i])=>`<button type="button" data-app="${i}">${tile(a)}${a[0]}</button>`).join('')||'<p style="padding:12px 9px">No app with that name.</p>';
+/* Pins and drawer are two lists of one kind: an app is its number, a folder {name,apps}. */
+const KINDS=[...new Set(apps.map(a=>a[5]).filter(Boolean))].sort(),label=q=>q.apps?q.name:apps[q][0],byName=(a,b)=>label(a).localeCompare(label(b)),flat=L=>L.flatMap(q=>q.apps||q),esc=s=>s.replace(/[&<>"]/g,c=>`&#${c.charCodeAt()};`);
+S.order=apps.map((a,i)=>i).filter(i=>part(apps[i])<2).sort(byName);
+const list=()=>S.card==='start'?S.pins:S.order,home=q=>list().includes(q)?list():list().find(f=>f.apps?.includes(q))?.apps;
+let before=null;
+/* puts it at place i of a list; a folder that has only one app left goes */
+function put(q,to,i){const L=list(),from=home(q),n=from.indexOf(q);from.splice(n,1);to.splice(from===to&&n<i?i-1:i,0,q);L.forEach((f,j)=>{if(f.apps?.length<2){if(S.box===f)S.box=null;L.splice(j,1,...f.apps)}});if(L===S.order&&!L.some(f=>f.apps))before=null}
+/* puts it into a folder, or into a new one with that app; both of one kind: the kind is its name */
+function join(q,x){if(!x.apps){const L=list(),k=apps[x][5];x=L[L.indexOf(x)]={name:k===apps[q][5]?k:'Folder',apps:[x]}}put(q,x.apps,x.apps.length);return x}
+const nest=L=>`<svg viewBox="0 0 64 64"><rect class="nest" x="2" y="2" width="60" height="60" rx="17"/>${L.slice(0,4).map((n,i)=>tile(apps[n]).replace('<svg',`<svg x="${9+i%2*24}" y="${9+(i>>1)*24}" width="22" height="22"`)).join('')}</svg>`;
+const cell=(q,i)=>q.apps?`<button type="button" data-fo="${i}" aria-label="${esc(q.name)}, folder, ${q.apps.length} apps">${nest(q.apps)}<span>${esc(q.name)}</span></button>`:`<button type="button" data-app="${q}">${tile(apps[q])}<span>${apps[q][0]}</span></button>`;
+const cells=(L,mv,o=0)=>`<div class="cells rove${mv?' mv':''}">${L.map((q,i)=>cell(q,i+o)).join('')}</div>`,none='<p style="padding:12px 9px">No app with that name.</p>';
+const boxed=()=>{const b=S.box;return b?`<div class="shade"></div><div class="fo" role="group" aria-label="${esc(b.name)}"><div class="head">${b.kind?`<h3>${b.name}</h3>`:`<input class="nm" value="${esc(b.name)}" maxlength="24" aria-label="Name of the folder" autocomplete="off" spellcheck="false">`}<button class="ar" type="button" data-do="unbox" aria-label="Close the folder">${x9}</button></div>${cells(b.apps,!b.kind)}</div>`:''};
+const search='<input type="search" placeholder="Search apps" aria-label="Search apps" autocomplete="off" spellcheck="false">',asks=()=>S.find.trim().toLowerCase();
+const found2=()=>S.order&&flat(S.order).filter(i=>(' '+apps[i][0].toLowerCase()).includes(' '+asks())).sort(byName),small=()=>desk.clientWidth<=680;
+/* the Start menu: rows of pins and of recent things in each layout, recent things, shortcuts */
+const LAY={pins:[3,1],even:[2,3],recent:[1,5]},RECENT=[[18,'Chess','New app'],[13,'Cedar gate.pdf','12 minutes ago'],[3,'Shopping list','2 hours ago'],[6,'Paper lantern','Yesterday'],[16,'Himeji in April','Yesterday']];
+const SHORT={files:['Files','folder',0],down:['Downloads','down',0],gear:['Settings','cog',8],docs:['Documents','page',0],music:['Music','note',0],pics:['Pictures','photo',0]};
+const allApps=()=>asks()?found2().map(i=>`<button type="button" data-app="${i}">${tile(apps[i])}${apps[i][0]}</button>`).join('')||none:`<div class="kin rove">${KINDS.map(k=>{const L=flat(S.order).filter(i=>apps[i][5]===k);return`<button type="button" data-kind="${k}">${nest(L)}<span>${k}<small>${L.length} apps</small></span></button>`}).join('')}</div>`;
+/* the drawer: how many icons fit and how large they are; in the small one a cut row shows that there is more */
+let geo={};
+function measure(){const W=desk.clientWidth,n=small(),D=desk.dataset,full=S.form==='full',top=36+(D.under==='1'&&S.fold==='0'?38:0),low=deep()+(full?0:8),h=desk.clientHeight-top-low,cols=n?4:Math.min(7,(W-60)/(full?104:86)|0),
+  rows=full?Math.max(1,Math.min(n?4:3,(h-154)/82|0)):Math.min(Math.ceil((apps.length-1)/cols)-.5,Math.max(1.5,Math.floor((h-114)/78-.5)+.5)),ch=2*(Math.min(full?n?92:142:n?88:104,(h-(full?154:114))/rows)/2|0);
+ return geo={cols,rows,ch,w:full?Math.min(W-(n?12:80),cols*ch*1.42):n?W-16:Math.min(W-16,cols*ch*1.03+26),top,low}}
+const field=()=>{const L=asks()?found2():S.kind==='All'?S.order:flat(S.order).filter(i=>apps[i][5]===S.kind),mv=!asks()&&S.kind==='All',n=geo.cols*geo.rows;if(!L.length)return none;if(S.form==='small')return cells(L,mv);
+ const p=Math.ceil(L.length/n);S.page=Math.min(S.page,p-1);return`<div class="sheets" style="--p:${S.page}">${Array.from({length:p},(_,i)=>cells(L.slice(i*n,i*n+n),mv,i*n).replace('>',i===S.page?'>':' inert>')).join('')}</div>${p>1?`<div class="pips">${Array.from({length:p},(_,i)=>`<button type="button" data-page="${i}" aria-label="Page ${i+1} of ${p}" aria-current="${i===S.page}"></button>`).join('')}</div>`:''}`};
 const CARD={
-start:['Start menu',()=>`<div class="box"><input type="search" placeholder="Search apps" aria-label="Search apps" autocomplete="off" spellcheck="false"><div class="pinned"${S.find.trim()?' hidden':''}><h4>Pinned</h4><div class="pins">${[0,1,2,3,4,5].map(i=>`<button type="button" data-app="${i}">${tile(apps[i])}${apps[i][0]}</button>`).join('')}</div></div><h4>All apps</h4><div class="all" tabindex="-1">${appList()}</div><div class="foot2">${use('user')} Guest</div></div>`],
+start:['Start menu',()=>{const n=small()?4:6,[r,m]=LAY[S.lay],k=n*(r+(n===4?1:0)),q=asks();
+ return`<div class="box">${search}<div class="pg" data-keep>${q?'':`<div class="head"><h4>Pinned</h4>${S.pins.length>k?`<button class="pl" type="button" data-do="all" aria-expanded="${S.all}">Show ${S.all?'less':'all'}</button>`:''}</div>${cells(S.all?S.pins:S.pins.slice(0,k),1)}
+ ${S.recent==='1'?`<h4>Recent</h4><div class="rec3 rove">${RECENT.slice(0,m).map(([i,n,w])=>`<button type="button" data-app="${i}">${tile(apps[i])}<span>${n}</span><small>${w}</small></button>`).join('')}</div>`:''}`}<h4>${q?'Apps':'All apps'}</h4><div class="all" tabindex="-1">${allApps()}</div></div>
+ <div class="foot2">${use('user')}<span>Guest</span>${Object.keys(SHORT).filter(k=>S.short.includes(k)).map(k=>`<button class="ar" type="button" data-app="${SHORT[k][2]}" aria-label="${SHORT[k][0]}" title="${SHORT[k][0]}">${use(SHORT[k][1])}</button>`).join('')}<button class="ar" type="button" data-do="power" aria-label="Power" title="Power" aria-haspopup="menu">${use('power')}</button></div>${boxed()}</div>`}],
+drawer:['App drawer',()=>{const f=S.form==='full',n=f?'Smaller':'Full screen';return`<div class="box"><div class="top">${search}<button class="ar" type="button" data-do="form" aria-label="${n}" title="${n}"><svg class="i" viewBox="0 0 24 24"><path d="${f?'M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7':'M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7'}"/></svg></button></div>
+ <div class="kinds rove" role="group" aria-label="Kinds of apps" data-keep>${['All',...KINDS].map(k=>`<button class="pl" type="button" data-kind="${k}" aria-pressed="${S.kind===k}">${k}</button>`).join('')}</div><div class="field" data-keep>${field()}</div>${boxed()}</div>`}],
 quick:['Quick settings',()=>`<div class="box song2"><svg class="cover" width="58" height="58" style="border-radius:11px"><use href="#cover"/></svg><div><b>Lanterns on the Water</b><br><em>The Night Ferry</em><div class="keys"><button type="button" aria-label="Previous song"><svg viewBox="0 0 24 24"><use href="#prev"/></svg></button><button type="button" class="pp" aria-label="${S.play?'Pause':'Play'}"><svg viewBox="0 0 24 24"><use href="#${S.play?'pause':'play'}"/></svg></button><button type="button" aria-label="Next song"><svg viewBox="0 0 24 24"><use href="#next"/></svg></button></div></div></div>
  <div class="box"><div class="qt">${Object.entries(TILES).map(([k,[n,g]])=>`<button type="button" data-do="on-${k}" aria-pressed="${S.on[k]}"><span>${use(g)}</span>${n}</button>`).join('')}</div>
  <div class="sl" style="margin-top:12px">${use('sunny')}<input type="range" min="20" max="100" value="${S.bright}" data-slide="bright" aria-label="Brightness"></div>
@@ -200,43 +236,117 @@ notes:['Notifications and calendar',d=>{const y=d.getFullYear(),m=d.getMonth(),a
  <table><tr>${[...'SMTWTFS'].map(q=>`<th>${q}</th>`).join('')}</tr>${t}</table>
  <div class="min">${S.left?`<b>Focus: ${S.left} min left</b><button class="pl" type="button" data-do="focus">End focus</button>`:`${arrow('M6 12h12','less','Fewer minutes')}<output>${S.mins} min</output>${arrow('M6 12h12M12 6v12','more','More minutes')}<button class="pl go" type="button" data-do="focus">Focus</button>`}</div></div>`}],
 tray:['Hidden icons',()=>`<div class="box trayc">${extra.filter(k=>S.folds.includes(k)).map(k=>`<span role="img" aria-label="${sys[k]}" title="${sys[k]}">${use(k)}</span>`).join('')}</div>`]};
-const opener=()=>({start:'#startb',quick:'#status',notes:'#when',tray:'#unfold2'})[S.card];
+const opener=()=>({start:'#startb',drawer:'#menub',quick:'#status',notes:'#when',tray:'#unfold2'})[S.card];
 let shown='';
-function paintCard(){const c=$('#card'),k=S.layout==='win'?S.card:'';$$('[data-card]').forEach(b=>{const on=b.dataset.card===k;b.setAttribute('aria-expanded',on);if(b.closest('.panel'))b.textContent=(on?'Close ':'Open ')+({start:'the Start menu',quick:'Quick settings',notes:'Notifications'})[b.dataset.card]});
- c.hidden=!k;if(!k){c.innerHTML='';shown='';return}
- const had=c.contains(document.activeElement)&&document.activeElement.dataset,key=had&&(had.do?`[data-do="${had.do}"]`:had.app?`[data-app="${had.app}"]`:had.slide?`[data-slide="${had.slide}"]`:'');
- c.className='pane '+k+(shown===k?'':' new');c.setAttribute('aria-label',CARD[k][0]);c.innerHTML=CARD[k][1](new Date());if(k==='start')$('input',c).value=S.find;shown=k;hang();
+function paintCard(){const c=$('#card'),k=S.card&&(S.card==='drawer')===(S.layout==='mac')?S.card:'',full=k==='drawer'&&S.form==='full';/* a drag does not outlive the card it began in */if(drag?.card&&drag.card!==k)letgo(false);desk.dataset.full=full?1:0;covered();if(full)soften();$$('[data-card]').forEach(b=>{const on=b.dataset.card===k;b.setAttribute('aria-expanded',on);if(b.closest('.panel'))b.textContent=(on?'Close ':'Open ')+({start:'the Start menu',drawer:'the app drawer',quick:'Quick settings',notes:'Notifications'})[b.dataset.card]});
+ c.hidden=!k;if(of&&of.on!==S.card)shutMini();if(!k){c.innerHTML='';shown='';return}
+ const had=c.contains(document.activeElement)&&document.activeElement.dataset,[at]=Object.entries(had||{}),key=at&&`[data-${at[0]}="${at[1]}"]`,kept=$$('[data-keep]',c).map(e=>[e.scrollLeft,e.scrollTop]);if(k==='drawer')measure();
+ c.className=`pane ${k} ${full?'full':''}${shown===k?'':' new'}`;c.setAttribute('aria-label',CARD[k][0]);c.innerHTML=CARD[k][1](new Date());/* behind an open folder nothing takes keys */if(S.box)for(const e of $('.fo',c).parentNode.children)e.inert=!e.matches('.fo,.shade');const i=$('[type=search]',c);if(i)i.value=S.find;if(k===shown)$$('[data-keep]',c).forEach((e,j)=>kept[j]&&e.scrollTo(...kept[j]));shown=k;roving(c);hang();
  if(had)($(key||'input',c)||c).focus({preventScroll:true})}
 /* beside its button; where the desktop is low the calendar makes room for the notifications */
-function hang(){const c=$('#card'),k=S.card;if(c.hidden||!k)return;const d=desk.getBoundingClientRect(),q=$(opener()).getBoundingClientRect(),cal=$('.cal',c),top=desk.clientHeight-(side()?16:thick()+16);
+function hang(){const c=$('#card'),k=S.card;if(c.hidden||!k)return;
+ if(k==='drawer'){const{cols,rows,ch,w,top,low}=geo,f=S.form==='full';c.style.cssText=`--cols:${cols};--ch:${ch}px;--ic:${ch*.58}px;--w:${w}px;--fh:${rows*ch}px;`+(f?`inset:0;padding:${top}px 0 ${low}px`:`width:${w}px;left:${(desk.clientWidth-w)/2}px;top:auto;bottom:${low}px`);return}
+ c.style.bottom=c.style.padding=c.style.width='';const d=desk.getBoundingClientRect(),q=$(opener()).getBoundingClientRect(),cal=$('.cal',c),top=desk.clientHeight-(side()?16:thick()+16);
  c.style.maxHeight=top+'px';c.style.maxWidth=desk.clientWidth-16-(side()?thick():0)+'px';if(cal){cal.hidden=false;if(c.scrollHeight>top+1&&S.notes.length)cal.hidden=true}
  let x=q.left-d.left+q.width/2,y=q.top-d.top+q.height/2;if(k==='start'&&S.align==='center')side()?y=desk.clientHeight/2:x=desk.clientWidth/2;
  const[l,t]=beside(x,y,c.offsetWidth,c.offsetHeight);c.style.left=l+'px';c.style.top=t+'px'}
-function card(k,focus){open=false;S.card=S.card===k?'':k;S.find='';S.mo=0;if(S.card)peek(true);paint();if(S.card&&focus)(k==='start'&&!matchMedia('(pointer:coarse)').matches?$('#card input'):$('#card')).focus({preventScroll:true})}
-const shutCard=back=>{if(!S.card)return;const o=opener();S.card='';paint();if(back)$(o)?.focus({preventScroll:true})};
+const fresh=()=>{S.find='';S.mo=S.page=0;S.box=null;S.kind='All';S.all=false};
+function card(k,focus){open=false;S.card=S.card===k?'':k;fresh();if(S.card)peek(true);paint();if(S.card&&focus)((k==='start'||k==='drawer')&&!matchMedia('(pointer:coarse)').matches?$('#card input'):$('#card')).focus({preventScroll:true})}
+const shutCard=back=>{if(!S.card)return;const o=opener();S.card='';S.box=null;paint();if(hid())leave();if(back)$(o)?.focus({preventScroll:true})};
 const shutFy=()=>{const b=fy.contains(document.activeElement);open=false;paintFy();if(b)$('button.face.on',fy)?.focus({preventScroll:true})};
 const act={clear:()=>S.notes=[],dnd:()=>hush(),back:()=>S.mo--,fore:()=>S.mo++,less:()=>S.mins=Math.max(5,S.mins-5),more:()=>S.mins=Math.min(240,S.mins+5),mute:()=>S.mute=!S.mute,
+ form:()=>{S.form=S.form==='full'?'small':'full';S.page=0},all:()=>S.all=!S.all,unbox:()=>S.box=null,
  focus:()=>{S.left=S.left?0:S.mins;S.dnd=!!S.left;until=Date.now()+S.left*6e4;if(S.left)tell('dnd')}};let until=0;
-$('#card').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.do;
- if(b.dataset.app){S.lit=+b.dataset.app;apps[S.lit][3]=1;return shutCard(true)}
+$('#card').addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target.matches('.shade'))unbox();else if(S.card==='drawer'&&S.form==='full'&&!e.target.closest('input,.fo'))shutCard(true);return}const k=b.dataset.do,d=b.dataset;
+ /* in the drawer the app's icon in the dock hops, in the Start menu it gets the light in the taskbar */
+ if(d.app){const a=apps[d.app],mac=S.card==='drawer';begin(a);if(!mac)S.lit=+d.app;shutCard(true);if(mac)launch(mine.indexOf(a));return}
+ if(d.page)return turn(+d.page);if(k==='power')return pop(b,null,[['lock','Lock'],['again','Restart']]);if(k==='unbox')return unbox();
+ if(d.fo||d.kind){if(d.fo)S.box=list()[d.fo];else if(S.card==='start')S.box={kind:1,name:d.kind,apps:flat(S.order).filter(i=>apps[i][5]===d.kind)};else{S.kind=d.kind;S.find='';S.page=0;$('#card .field').scrollTop=0}paint();if(S.box)$('.fo .cells button').focus({preventScroll:true});return}
  if(!k)return;if(k.startsWith('on-')){const t=k.slice(3);S.on[t]=!S.on[t];if(t==='dark')S.look=S.on.dark?'dark':'light';if(t==='plane')S.on.wifi=S.on.bt=!S.on.plane;else if((t==='wifi'||t==='bt')&&S.on[t])S.on.plane=false}
  else if(k.startsWith('away-'))S.notes=S.notes.filter(i=>i!==+k.slice(5));else act[k]();paint();if(!$('#card').contains(document.activeElement))$('#card').focus({preventScroll:true})});
 $('#card').addEventListener('input',e=>{const k=e.target.dataset.slide;if(k){S[k]=+e.target.value;if(k==='vol'){S.mute=false;const u=S.vol?'sound':'quiet';$('[data-do=mute]').innerHTML=use(u);$('[data-do=mute]').setAttribute('aria-pressed',false);$('#status svg:nth-child(2) use').setAttribute('href','#'+u)}else light();return}
- S.find=e.target.value;$('#card .all').innerHTML=appList();$('#card .pinned').hidden=!!S.find.trim();hang()});
-$('#card').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input[type=search]')&&S.find.trim()){e.preventDefault();$('#card .all button')?.click()}});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(drag){drag=null;drop.hidden=true}else if(open)shutFy();else if(S.card)shutCard($('#card').contains(document.activeElement)||$('#task').contains(document.activeElement))});
+ if(e.target.matches('.nm')){S.box.name=e.target.value.trim()||'Folder';return}
+ S.find=e.target.value;if(S.card==='start'){paintCard();return}S.kind='All';S.page=0;$('#card .field').innerHTML=field();$('#card .field').scrollTop=0;$$('#card .kinds button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind==='All'));roving($('#card'))});
+const unbox=()=>{const q=S.box,f=$('.fo').contains(document.activeElement);S.box=null;paint();if(f)(q.kind?$(`#card [data-kind="${q.name}"]`):cellOf(q))?.focus({preventScroll:true})};
+
+/* ---------- order and folders, without a drag: a small menu on the app, and keys ---------- */
+const mini=$('#mini');let of=null;
+const entry=b=>!b||b.closest('.kinds,.kin')||!b.closest('.mv,.field')?null:b.dataset.fo?list()[b.dataset.fo]:b.dataset.app?+b.dataset.app:null;
+const cellOf=q=>$(`#card ${S.box?'.fo':''} .cells [data-${q.apps?`fo="${list().indexOf(q)}"`:`app="${q}"`}]`);
+/* after a move: turns to its page, gives it the keyboard and says where it is */
+function aim(q){if(!S.box){S.kind='All';S.find=''}const i=S.box?-1:list().indexOf(q);if(i>=0&&S.card==='start'&&!cellOf(q))S.all=true;if(i>=0&&S.form==='full')S.page=i/(geo.cols*geo.rows)|0;paint();(cellOf(q)||$('#card')).focus();const L=home(q),f=L&&L!==list()&&list().find(x=>x.apps===L);$('#told').textContent=`${label(q)}: place ${L.indexOf(q)+1} of ${L.length}${f?' in '+f.name:''}`}
+function pop(b,at,rows){const d=desk.getBoundingClientRect(),r=b.getBoundingClientRect();of={b,q:entry(b),on:S.card};mini.innerHTML='<div class="box">'+rows.map(([k,n])=>`<button type="button" role="menuitem" value="${k}">${esc(n)}</button>`).join('')+'</div>';mini.hidden=false;mini.style.maxHeight=desk.clientHeight-16+'px';
+ const w=mini.offsetWidth,h=mini.offsetHeight,x=at?at.x:r.left+r.width/2-w/2,y=at?at.y:r.bottom-4;mini.style.left=Math.max(8,Math.min(desk.clientWidth-w-8,x-d.left))+'px';mini.style.top=Math.max(8,y-d.top+h>desk.clientHeight-8?(at?y:r.top)-d.top-h:y-d.top)+'px';$('button',mini).focus({preventScroll:true})}
+const shutMini=back=>{if(!of)return;const{b}=of;of=null;mini.hidden=true;if(back)b.focus({preventScroll:true})};
+const offer=(b,at)=>{const q=entry(b);if(q!=null&&home(q))pop(b,at,q.apps?[['name','Rename'],['front','Move to the front']]:[list().includes(q)?['in','Put in a folder']:['out','Take out'],['front','Move to the front']])};
+/* where it can go: every folder, or a new one with its neighbor */
+const where=q=>{const L=list(),i=L.indexOf(q),n=[...L.slice(i+1),...L.slice(0,i).reverse()].find(x=>!x.apps);return[...L.map((x,j)=>x.apps&&['to'+j,x.name]).filter(Boolean),...n==null?[]:[['to'+L.indexOf(n),`New folder with ${label(n)}`]]]};
+mini.addEventListener('click',e=>{const k=e.target.closest('button')?.value;if(!k)return;const{b,q}=of,L=list();if(k==='in')return pop(b,null,where(q));shutMini();
+ if(k==='lock')return shut(true);if(k==='again'){shutCard(true);return boot()}if(k==='name'){S.box=q;paint();$('.nm').focus({preventScroll:true});$('.nm').select();return}
+ let to=q;if(k==='front')put(q,home(q),0);else if(k==='out'){const f=L.find(x=>x.apps?.includes(q));put(q,L,L.indexOf(f)+1);S.box=null}else to=join(q,L[k.slice(2)]);aim(to)});
+mini.addEventListener('keydown',e=>{const b=$$('button',mini),i=b.indexOf(document.activeElement),n={ArrowDown:i+1,ArrowUp:i-1+b.length,Home:0,End:b.length-1}[e.key];if(n!==undefined){e.preventDefault();b[n%b.length].focus({preventScroll:true})}else if(e.key==='Tab'){e.preventDefault();shutMini(true)}});
+/* a press beside the small menu closes it and does nothing else */
+let eat=0;addEventListener('pointerdown',e=>{eat=of&&!mini.contains(e.target)?1:0;if(eat)shutMini()},true);addEventListener('pointerup',()=>setTimeout(()=>eat=0,400),true);addEventListener('click',e=>{if(eat){eat=0;e.stopPropagation();e.preventDefault()}},true);
+$('#card').addEventListener('contextmenu',e=>{const b=e.target.closest('button');if(entry(b)==null)return;e.preventDefault();if(drag?.on)return;if(drag?.finger){if(drag.still)return;drag.still=true;clearTimeout(drag.wait)}offer(b,e.clientX||e.clientY?{x:e.clientX,y:e.clientY}:null)});mini.addEventListener('contextmenu',e=>e.preventDefault());
+/* one stop of the Tab key for each group of icons, the arrows go on from there */
+const roving=c=>$$('.rove',c).forEach(g=>[...g.children].forEach((b,i)=>b.tabIndex=i?-1:0));
+$('#card').addEventListener('focusin',e=>{const g=e.target.closest('.rove');if(g)for(const b of g.children)b.tabIndex=b===e.target?0:-1});
+$('#card').addEventListener('keydown',e=>{const c=$('#card'),k=e.key,q=e.target,typing=q.matches('input'),b=q.closest('.rove>button'),full=S.card==='drawer'&&S.form==='full'&&!S.box,go=x=>{e.preventDefault();x?.focus()};
+ if(k==='Enter'&&typing){if(q.matches('.nm'))go($('.fo .cells button'));else if(q.matches('[type=search]')&&asks()){e.preventDefault();$('.all button,.field button',c)?.click()}return}
+ if(b&&(k==='ContextMenu'||k==='F10'&&e.shiftKey)){e.preventDefault();return offer(b)}
+ if(full&&(k==='PageDown'||k==='PageUp')){e.preventDefault();return turn(S.page+(k==='PageDown'?1:-1),1)}
+ if(k.length===1&&k!==' '&&!typing&&!S.box&&!e.ctrlKey&&!e.metaKey&&!e.altKey)return $('[type=search]',c)?.focus();
+ if(b&&(k==='Home'||k==='End'))return go([...b.parentNode.children].at(k==='End'?-1:0));
+ const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-2,ArrowDown:2}[k];if(!d||q.matches('.nm,[type=range]'))return;
+ if(typing){if(d===2)go($('.rove>[tabindex="0"]',c));else if(full&&!q.value&&Math.abs(d)===1)turn(S.page+d);return}
+ if(!b){if(full&&Math.abs(d)===1)turn(S.page+d);return}
+ const g=[...b.parentNode.children],i=g.indexOf(b),cols=g.filter(x=>x.offsetTop===g[0].offsetTop).length,s=Math.abs(d)===1?d:d/2*cols,x=entry(b);
+ if((e.ctrlKey||e.shiftKey)&&x!=null&&b.closest('.mv')){e.preventDefault();const L=home(x),n=L.indexOf(x),to=n+s;if(to>=0&&to<L.length){put(x,L,s>0?to+1:to);aim(x)}return}
+ if(g[i+s])return go(g[i+s]);if(Math.abs(d)===1)return full&&!b.closest('.kinds')&&turn(S.page+d,d>0?1:-1);
+ const all=$$(`${S.box?'.fo ':''}.rove`,c).filter(r=>!r.inert),n=all.indexOf(b.parentNode)+d/2;go(all[n]?$('[tabindex="0"]',all[n]):n<0&&!S.box?$('[type=search]',c):b)});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(drag)letgo(false);else if(of)shutMini(true);else if(open)shutFy();else if(S.card&&S.box)unbox();else if(S.card)shutCard([$('#card'),$('#task'),$('.bar')].some(q=>q.contains(document.activeElement)))});
+
+/* ---------- the pages of the full drawer, and its ground: the wallpaper softened, darkened or lightened as far as the names need it ---------- */
+function turn(p,focus){const g=$$('#card .sheets>*');if(!g[p])return;S.page=p;$('#card .sheets').style.setProperty('--p',p);const had=g.some(e=>e.contains(document.activeElement));if(!drag?.on)g.forEach((e,i)=>e.inert=i!==p);$$('.pips button').forEach((b,i)=>b.setAttribute('aria-current',i===p));if(focus&&had)[...g[p].children].at(focus<0?-1:0).focus({preventScroll:true});if(drag?.on&&drag.redo){drag.redo();setTimeout(()=>drag?.redo?.(),340)}}
+$('#card').addEventListener('scroll',()=>drag?.on&&drag.redo?.(),true);
+let turned=0,rolled=0;$('#card').addEventListener('wheel',e=>{const v=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY,r=e.target.closest('.kinds'),n=e.timeStamp;if(e.ctrlKey||S.card!=='drawer')return;if(r&&r.scrollWidth>r.clientWidth){const x=r.scrollLeft;r.scrollLeft+=v;if(r.scrollLeft!==x)e.preventDefault();return}
+ if(S.form!=='full'||S.box)return;const flow=n-rolled<90;rolled=n;if(n-turned<350||flow&&n-turned<1100)return e.preventDefault();if(Math.abs(v)>3&&$$('.sheets>*')[S.page+Math.sign(v)]){e.preventDefault();turned=n;turn(S.page+Math.sign(v))}},{passive:false});
+function soften(){const w=$('#wall'),i=$('#soft img');i.style.cssText=w.style.cssText;i.onload=veil;if(i.dataset.id!==S.scene){i.dataset.id=S.scene;i.src=w.src}else if(i.complete)veil()}
+function veil(){const c=document.createElement('canvas'),x=c.getContext('2d'),dark=S.on.dark;c.width=43;c.height=18;x.imageSmoothingQuality='high';x.drawImage($('#soft img'),0,0,43,18);const d=x.getImageData(0,0,43,18).data;let m=dark?0:255;for(let i=0;i<d.length;i+=4)m=Math[dark?'max':'min'](m,.3*d[i]+.59*d[i+1]+.11*d[i+2]);
+ $('#soft').style.setProperty('--veil',Math.max(.35,dark?(m-92)/(m-24):(150-m)/(232-m)).toFixed(2))}
 const light=()=>{$('#dim').style.opacity=(100-S.bright)/100*.85;desk.dataset.warm=S.on.night?1:0};
 
 /* the taskbar: a click on an app, a drag by an empty spot to another edge, and hiding until the pointer comes to its edge */
-$('#apps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.card)return;const i=+b.value;S.lit=S.lit===i?-1:i;apps[i][3]=1;S.card='';paint();$(`#apps [value="${i}"]`)?.focus({preventScroll:true})});
+$('#apps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.card)return;const i=+b.value;S.lit=S.lit===i?-1:i;begin(apps[i]);S.card='';paint();$(`#apps [value="${i}"]`)?.focus({preventScroll:true})});
 const task=$('#task'),drop=$('#drop');let drag=null,out=true,away=0;
 const edgeAt=(x,y)=>{const u=x/desk.clientWidth,v=y/desk.clientHeight;return v>u?(v>1-u?'bottom':'left'):(v>1-u?'right':'top')};
-const drop0=ok=>{const to=drag?.to;drag=null;drop.hidden=true;if(to)addEventListener('click',e=>{e.stopPropagation();e.preventDefault()},{capture:true,once:true}),setTimeout(()=>dispatchEvent(new Event('click')));if(ok&&to&&to!==S.edge)set('edge',to)};
-task.addEventListener('pointerdown',e=>{if(!e.button&&e.isPrimary&&!e.target.closest('.fy.open'))drag={x:e.clientX,y:e.clientY,id:e.pointerId}});
-addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id||!drag.to&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<10)return;const d=desk.getBoundingClientRect();drag.to=drop.dataset.edge=edgeAt(e.clientX-d.left,e.clientY-d.top);drop.hidden=false});
-addEventListener('pointerup',e=>drag&&e.pointerId===drag.id&&drop0(true));addEventListener('pointercancel',e=>drag&&e.pointerId===drag.id&&drop0(false));
+/* one drag for everything: what is held moves after 10 pixels. A finger scrolls instead, unless it was held still for half a second first (o.held) */
+function grab(e,o){if(e.button||!e.isPrimary)return;letgo(false);const finger=e.pointerType==='touch'&&!!o.held;drag={...o,x:e.clientX,y:e.clientY,id:e.pointerId,finger};if(finger)drag.wait=setTimeout(()=>{if(drag&&!drag.still){drag.still=true;o.held()}},500)}
+function letgo(ok){const d=drag;drag=null;if(!d)return;clearTimeout(d.wait);/* some browsers send a click when a held finger goes */if(ok&&d.still)eat=1;if(d.on){addEventListener('click',e=>{e.stopPropagation();e.preventDefault()},{capture:true,once:true});setTimeout(()=>dispatchEvent(new Event('click')));d.end(ok)}}
+addEventListener('pointermove',e=>{const d=drag;if(!d||e.pointerId!==d.id)return;if(!d.on){const x=e.clientX-d.x,y=e.clientY-d.y;if(Math.hypot(x,y)<10)return;if(d.finger&&!d.still){clearTimeout(d.wait);if(!d.slide||Math.abs(x)<Math.abs(y)){drag=null;return}Object.assign(d,d.slide)}if(!d.move)return;d.on=true;d.start?.(e)}d.move(e)});
+addEventListener('pointerup',e=>drag&&e.pointerId===drag.id&&letgo(true));addEventListener('pointercancel',e=>drag&&e.pointerId===drag.id&&letgo(false));
+task.addEventListener('pointerdown',e=>{let to;if(!e.target.closest('.fy.open'))grab(e,{move(e){const d=desk.getBoundingClientRect();to=drop.dataset.edge=edgeAt(e.clientX-d.left,e.clientY-d.top);drop.hidden=false},end(ok){drop.hidden=true;if(ok&&to!==S.edge)set('edge',to)}})});
+/* an app or a folder: a line shows where it goes, held over another app it makes a folder; at the edge the field scrolls or the page turns */
+const ghost=$('#ghost');
+function lift(b){const q=entry(b),c=$('#card'),svg=$('svg',b),w=svg.getBoundingClientRect().width,full=S.card==='drawer'&&S.form==='full',mark=(e,k)=>{$$('.pre,.post,.into',c).forEach(x=>x.classList.remove('pre','post','into'));e?.classList.add(k)};let to,was,hold,roll,way=0,out,now;
+ return{start(){shutMini();$$('[inert]',c).forEach(p=>p.inert=false);b.classList.add('gone');ghost.innerHTML=svg.outerHTML;ghost.style.width=w+'px';ghost.hidden=false},
+ move(e){now=e;const again=()=>{was='';if(drag===this)this.move(now)},d=desk.getBoundingClientRect(),x=e.clientX,y=e.clientY,fo=$('.fo',c),f=$('.field,.pg',c),in_=r=>x>r.left&&x<r.right&&y>r.top&&y<r.bottom;ghost.style.transform=`translate(${x-d.left-w/2}px,${y-d.top-w/2}px)`;
+  if(fo&&!out&&!in_(fo.getBoundingClientRect()))out=fo.hidden=$('.shade',c).hidden=true;
+  const r=f.getBoundingClientRect(),n=fo&&!out||!in_(d)?0:full?(x<r.left+36?-1:x>r.right-36?1:0):y<r.top+30?-1:y>r.bottom-30?1:0;if(n!==way){way=n;clearInterval(roll);if(n)roll=setInterval(()=>{if(full){turn(S.page+n);setTimeout(again,340)}else f.scrollTop+=n*6;again()},full?700:16)}
+  /* the icon under it, else the nearest one in sight */
+  const u=document.elementFromPoint(x,y),P=!out&&$('.fo .mv',c)||$$('.sheets>*',c)[S.page]||$('.mv',c),far=e=>{const g=e.getBoundingClientRect();return Math.abs(x-g.left-g.width/2)+4*Math.abs(y-g.top-g.height/2)},t=!P||!c.contains(u)||!u.closest('.mv,.field')?null:P.contains(u)&&u.closest('.mv>button')||[...P.children].reduce((a,e)=>far(e)<far(a)?e:a),g=t?.getBoundingClientRect(),z=g&&(x-g.left)/g.width,mid=t?.contains(u)&&!q.apps&&!t.closest('.fo')&&z>.24&&z<.76,key=!t||t===b?'':[...t.parentNode.children].indexOf(t)+(mid?'m':z>.5);if(key===was&&key)return;was=key;clearTimeout(hold);to=null;mark();
+  if(!t||t===b)return;
+  const at=entry(t);to={at,past:z>.5};mark(t,z>.5?'post':'pre');if(mid)hold=setTimeout(()=>{to={into:at};mark(t,'into')},300)},
+ /* what lies under a pointer that stands still is another place after a turn of the page or a scroll */
+ redo(){was='';if(now)this.move(now)},
+ end(ok){clearTimeout(hold);clearInterval(roll);mark();ghost.hidden=true;ghost.innerHTML='';b.classList.remove('gone');if(out)S.box=null;if(ok&&to){if(to.into!=null)join(q,to.into);else{const L=home(to.at);put(q,L,L.indexOf(to.at)+to.past)}}paint()}}}
+$('#card').addEventListener('pointerdown',e=>{const b=e.target.closest('.cells button'),q=entry(b),s=S.card==='drawer'&&S.form==='full'&&!S.box&&!e.target.closest('.kinds')&&$('.sheets'),none=()=>{};
+ const slide=s&&{start(){s.classList.add('hand')},move(e){const x=e.clientX-this.x;this.dx=x;s.style.setProperty('--dx',x*(s.children[S.page-Math.sign(x)]?1:.3)+'px')},end(ok){s.classList.remove('hand');s.style.removeProperty('--dx');if(ok&&Math.abs(this.dx)>45)turn(S.page-Math.sign(this.dx));else turn(S.page)}};
+ if(q!=null&&home(q))grab(e,{...b.closest('.mv')?lift(b):{},card:S.card,slide,held:()=>offer(b,{x:e.clientX,y:e.clientY})});else if(slide&&e.pointerType==='touch')grab(e,{card:S.card,slide,held:none})});
+/* once a finger holds an app, the page under it stays where it is */
+$('#card').addEventListener('touchmove',e=>{if((drag?.still||drag?.on)&&e.cancelable)e.preventDefault()},{passive:false});
 const peek=on=>{clearTimeout(away);out=on||!hid();desk.dataset.out=out?1:0};
-const leave=()=>{clearTimeout(away);away=setTimeout(()=>{if(S.layout==='mac'?!want:!S.card&&!open&&!drag)peek(false)},400)};
+const leave=()=>{clearTimeout(away);away=setTimeout(()=>{if(S.layout==='mac'?!want&&!S.card&&!drag:!S.card&&!open&&!drag)peek(false)},400)};
 const reach=e=>{if(!hid())return;const mac=S.layout==='mac',d=desk.getBoundingClientRect(),far={bottom:d.bottom-e.clientY,top:e.clientY-d.top,left:e.clientX-d.left,right:d.right-e.clientX}[mac?'bottom':S.edge];far<(out?mac&&want?140:deep()+24:e.pointerType==='touch'?28:8)?peek(true):out&&leave()};
 desk.addEventListener('pointermove',reach);desk.addEventListener('pointerdown',reach);desk.addEventListener('pointerleave',e=>e.pointerType!=='touch'&&hid()&&leave());
 
@@ -246,12 +356,14 @@ function paint(){const e=edges(),win=S.layout==='win',tab=S.tab[S.layout],D=desk
  $$('[data-set]').forEach(g=>$$('button',g).forEach(b=>b.setAttribute('aria-pressed',S[g.dataset.set]===b.value)));
  $('.own').classList.toggle('on',S.accent!=='auto'&&!$('.dots [aria-pressed=true]'));$('#tiling').setAttribute('aria-checked',S.tile==='1');$('.bar .app').textContent=S.tile==='1'&&S.wins==='1'?'Terminal':'Desktop';covered();$('#aside').hidden=S.tile==='0';$('#aside').textContent=S.wins==='1'?'Show the desktop':'Bring the windows back';$('#shape').hidden=win;$('[data-set=names]').hidden=side();
  $('#hide').setAttribute('aria-checked',S.hide==='1');$('#hide2').setAttribute('aria-checked',S.hide2==='1');$('#atstart').textContent=side()?'Icons at the top':'Icons on the left';const back=e=>`${matchMedia('(pointer:coarse)').matches?'Tap':'Move the pointer to'} the ${e} edge to bring it back.`;$('#taskhint').textContent=S.hide==='1'?back(S.edge):'You can also drag it to another edge.';$('#dockhint').textContent=S.hide2==='1'?back('bottom'):matchMedia('(pointer:coarse)').matches?'Slide a finger along the icons.':'Move the pointer along the icons.';
+ {const f=matchMedia('(pointer:coarse)').matches,m='Drag an app onto another to make a folder, or right-click it for more.',h='Hold an app for its menu, or hold it and drag it onto another to make a folder.';$('#starthint').textContent=f?h:m;$('#drawerhint').textContent='The logo in the top bar opens it too. '+(f?h:m)}$('#recent').setAttribute('aria-checked',S.recent==='1');$('#bykind').textContent=S.order.some(q=>q.apps)?'Take the folders apart':'Make folders by kind';$('#az').setAttribute('aria-pressed',S.order.every((q,i,L)=>!i||byName(L[i-1],q)<=0));
+ $$('#short button').forEach(b=>b.setAttribute('aria-checked',S.short.includes(b.value)));
  $('#glass').setAttribute('aria-checked',S.glass==='1');$('#foldb').textContent=S.fold==='1'?'Show the icons':'Hide the icons';$$('.recb').forEach(b=>b.textContent=S.rec?'Stop the recording':'Start a recording');$('#rec').hidden=$('#rec2').hidden=!S.rec;
  $('#grow').value=S.grow;$('#grown').textContent=S.grow>1?S.grow.toFixed(1)+' times':'Off';
  $('#pick').innerHTML=Object.entries(W).map(([k,v])=>`<button class="b" type="button" value="${k}" aria-pressed="${S.w.includes(k)}">${v[0]}</button>`).join('');
  paintPic();paintWall();paintBar();fillDock();paintWidgets();times();paintFy();paintCard();ends()}
 /* widgets behind the windows take no keys */
-function covered(){$('#wg').inert=!!locked||S.tile==='1'&&S.wins==='1'}
+function covered(){$('#wg').inert=!!locked||desk.dataset.full==='1'||S.tile==='1'&&S.wins==='1'}
 function times(){const d=new Date(),h=two(d.getHours())+':'+two(d.getMinutes()),day=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}),short=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}),n=S.notes.length;
  $('.bar .now').innerHTML=`<span class="d">${short}</span>${h}`;$$('.clock').forEach(q=>q.textContent=h);$$('.day').forEach(q=>q.textContent=day);
  const t=`<span>${h}<br>${side()?d.toLocaleDateString('en-GB',{day:'numeric',month:'short'}):desk.clientWidth<=680?'':short}</span>${n?`<b>${n}</b>`:use('bell')}`,w=$('#when');if(w.dataset.t!==t){w.dataset.t=t;w.innerHTML=t;w.setAttribute('aria-label',`${h}, ${day}. ${S.dnd?'Do not disturb is on':n===1?'1 notification':n+' notifications'}`)}
@@ -259,13 +371,19 @@ function times(){const d=new Date(),h=two(d.getHours())+':'+two(d.getMinutes()),
 const set=(k,v)=>{S[k]=v;paint()};
 /* the row of tabs fades out where there is more of it */
 const ends=()=>{const r=$('.tabs');r.style.setProperty('--l',r.scrollLeft>2?'40px':'0px');r.style.setProperty('--r',r.scrollLeft+r.clientWidth<r.scrollWidth-2?'40px':'0px')};$('.tabs').addEventListener('scroll',ends,{passive:true});
-const tabTo=k=>{S.tab[S.layout]=k;open=false;S.find='';S.mo=0;S.card=CARD[k]?k:'';if(S.card)peek(true);paint()};
+const tabTo=k=>{S.tab[S.layout]=k;open=false;fresh();S.card=CARD[k]?k:'';if(S.card)peek(true);paint()};
 $('.tabs').onclick=e=>{const b=e.target.closest('button');if(b){tabTo(b.id.slice(2));const r=$('.tabs');r.scrollTo({left:b.offsetLeft-r.offsetLeft-(r.clientWidth-b.offsetWidth)/2,behavior:still.matches?'instant':'smooth'})}};
 $('.tabs').onkeydown=e=>{const b=$$('.tabs button').filter(q=>!q.hidden),i=b.indexOf(document.activeElement),k={ArrowRight:(i+1)%b.length,ArrowLeft:(i+b.length-1)%b.length,Home:0,End:b.length-1}[e.key];if(k===undefined||i<0)return;e.preventDefault();b[k].click();b[k].focus()};
-$$('[data-set]').forEach(g=>g.onclick=e=>{const b=e.target.closest('button'),k=g.dataset.set;if(b){if(k==='names'&&!S.play)S.play=true;if(k==='idle'){S.play=S.head=S.dnd=false;say=''}if(k==='layout'){S.card='';say='';setTimeout(()=>{peek(true);if(hid())leave()})}if(PICS[b.value])S.pic=b.value;open=false;set(k,b.value);if(k==='door')shut(true)}});
+$$('[data-set]').forEach(g=>g.onclick=e=>{const b=e.target.closest('button'),k=g.dataset.set;if(b){if(k==='names'&&!S.play)S.play=true;if(k==='idle'){S.play=S.head=S.dnd=false;say=''}if(k==='layout'){S.card='';say='';setTimeout(()=>{peek(true);if(hid())leave()})}if(PICS[b.value])S.pic=b.value;open=false;if(k==='lay'||k==='form'){const c=k==='lay'?'start':'drawer';if(S.card!==c||k==='form')fresh();S.card=c;peek(true)}set(k,b.value);if(k==='door')shut(true)}});
 $('#own').oninput=e=>set('accent',e.target.value);
 $('#tiling').onclick=()=>{S.wins='1';S.lit=S.tile==='1'?-1:2;set('tile',S.tile==='1'?'0':'1')};$('#aside').onclick=()=>set('wins',S.wins==='1'?'0':'1');
 for(const k of['hide','hide2'])$('#'+k).onclick=()=>{S[k]=S[k]==='1'?'0':'1';S.card='';open=false;paint();if(hid())leave()};
+/* the switches of the Start menu and the drawer show what they do: they open it */
+const onto=(k,f)=>{if(S.card!==k)fresh();S.card=k;open=false;peek(true);f();paint()};
+$('#recent').onclick=()=>onto('start',()=>S.recent=S.recent==='1'?'0':'1');$('#short').insertAdjacentHTML('beforeend',Object.entries(SHORT).map(([k,[n]])=>`<button class="b tog" type="button" role="switch" value="${k}"><i></i>${n}</button>`).join(''));
+$('#short').onclick=e=>{const k=e.target.closest('button')?.value;if(k)onto('start',()=>S.short=S.short.includes(k)?S.short.filter(q=>q!==k):[...S.short,k])};
+$('#az').onclick=()=>onto('drawer',()=>{fresh();S.order.sort(byName);before?.sort(byName);S.order.forEach(f=>f.apps?.sort(byName))});
+$('#bykind').onclick=()=>onto('drawer',()=>{fresh();const L=S.order;if(L.some(q=>q.apps)){S.order=flat(L);if(before)S.order.sort((a,b)=>before.indexOf(a)-before.indexOf(b));before=null}else{before=L;S.order=KINDS.map(k=>({name:k,apps:L.filter(i=>apps[i][5]===k)}))}});
 $$('[data-card]').forEach(b=>{if(b.id!=='startb')b.onclick=e=>card(b.dataset.card,!b.closest('.panel'))});$('#apps').addEventListener('click',e=>{if(e.target.closest('#startb'))card('start',true)});
 let show;$('#grow').oninput=e=>{S.grow=+e.target.value;$('#grown').textContent=S.grow>1?S.grow.toFixed(1)+' times':'Off';px=rest(mine.length/2-.5|0);want=1;peek(true);go();if(t===1)place();clearTimeout(show);show=setTimeout(()=>{want=0;go();if(hid())leave()},1500)};
 $('#playb').onclick=()=>set('play',!S.play);$('#timer').onclick=()=>set('timer',!S.timer);
@@ -277,7 +395,7 @@ $('#which').onclick=e=>{const k=e.target.value;if(k){S.folds=S.folds.includes(k)
 $('#pick').onclick=e=>{const k=e.target.value;if(k){S.w=S.w.includes(k)?S.w.filter(q=>q!==k):[k,...S.w];paint();$(`#pick [value=${k}]`).focus()}};
 $('#glass').onclick=()=>set('glass',S.glass==='1'?'0':'1');
 desk.addEventListener('click',e=>{const f=e.target.closest('.face');if(e.target.closest('.pp')){S.play=!S.play;paintFy();return}if(f){open=true;S.card='';paintCard();paintFy();if(!e.detail)$('.player .pp',fy).focus({preventScroll:true});return}if(open&&!e.target.closest('.player')){open=false;paintFy()}/* the path is the one at the click: a card draws itself anew while it is told */
- if(S.card&&!e.composedPath().some(q=>q.id==='card'||q.dataset?.card))shutCard(false)});
+ if(S.card&&!e.composedPath().some(q=>q.id==='card'||q.id==='mini'||q.className==='bar'||q.dataset?.card))shutCard(false)});
 /* the lock screen: the rain, or the paper doors */
 const DOOR={rain:'#enter',shoji:'#unlock'};
 const behind=on=>{for(const e of desk.children)if(!e.matches('.shoji,.rain'))e.inert=on;if(!on)covered()};
@@ -286,10 +404,11 @@ const behind=on=>{for(const e of desk.children)if(!e.matches('.shoji,.rain'))e.i
 $('#lock').onclick=()=>shut(true);$('#unlock').onclick=()=>shut(false);
 /* behind the rain the logo stands for a moment, then the desktop is there */
 $('#enter').onclick=()=>{shut(false);const r=$('#rain');r.classList.add('on');start=setTimeout(()=>r.classList.remove('on'),1500)};
-let wide=desk.clientWidth<=680;new ResizeObserver(()=>{const n=desk.clientWidth<=680;paintWall();paintPic(1);if(locked==='rain')pour();if(n!==wide){wide=n;paint()}else{place();fit();paintFy();hang();ends()}}).observe(desk);document.fonts?.ready.then(()=>{paintFy();hang()});
+let wide=desk.clientWidth<=680;new ResizeObserver(()=>{shutMini();const n=desk.clientWidth<=680;paintWall();paintPic(1);if(locked==='rain')pour();if(n!==wide){wide=n;paint()}else{place();fit();paintFy();S.card==='drawer'?paintCard():hang();ends()}}).observe(desk);document.fonts?.ready.then(()=>{paintFy();hang()});
+function boot(){const r=$('#rain'),end=()=>{clearTimeout(start);if(!locked)r.classList.remove('on')};pour();start=setTimeout(end,2100);for(const k of['pointerdown','keydown'])addEventListener(k,end,{once:true})}
 /* the desktop starts as it does today: the rain falls until it is ready, once, when it comes into sight; a click or a key ends it sooner */
-if(!still.matches&&'IntersectionObserver'in window&&desk.getBoundingClientRect().top>innerHeight*.7){const r=$('#rain'),end=()=>{clearTimeout(start);if(!locked)r.classList.remove('on')};r.classList.add('on');
- new IntersectionObserver((e,o)=>{if(e.some(q=>q.intersectionRatio>=.3)){o.disconnect();if(!r.classList.contains('on'))return;pour();start=setTimeout(end,2100);for(const k of['pointerdown','keydown'])addEventListener(k,end,{once:true})}},{threshold:[.3,.6]}).observe(desk)}
+if(!still.matches&&'IntersectionObserver'in window&&desk.getBoundingClientRect().top>innerHeight*.7){const r=$('#rain');r.classList.add('on');
+ new IntersectionObserver((e,o)=>{if(e.some(q=>q.intersectionRatio>=.3)){o.disconnect();if(r.classList.contains('on'))boot()}},{threshold:[.3,.6]}).observe(desk)}
 setInterval(()=>{times();if(!new Date().getSeconds())paintWidgets()},1000);
 paint();
 /* One drawing, a whole day. A .day file holds for each point the number of a colour that has a value in twelve lights, the group of lamps that shines there, and
