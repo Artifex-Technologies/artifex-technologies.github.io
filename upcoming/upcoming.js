@@ -453,10 +453,10 @@ class Day{
   const path=(b,r)=>{const u=(b.h/Math.max(1,Sky.reach(-.833,b.dec,lat))+1)/2,[x0,y0]=i.rise,[x1,y1]=i.set;return[x0+(x1-x0)*u,y0+(y1-y0)*u+r-i.degree*(b.a+.833)]};
   const disc=([x,y],r,c,k,halo,hk,hc=c,dark,seas=0)=>{hk*=Math.min(1,Math.max(0,1+y/(2*r)));const x0=Math.max(0,Math.floor(x-halo)),x1=Math.min(w,Math.ceil(x+halo)+1),y1=Math.min(h,Math.ceil(y+halo)+1);
    for(let b=Math.max(0,Math.floor(y-halo));b<y1;b++)for(let a=x0;a<x1;a++){const o=b*w+a,f=this.free[o];if(!f)continue;const X=a+.5-x,Y=b+.5-y,d=Math.hypot(X,Y);if(d>=halo)continue;const bay=this.bay[(b%8)*8+a%8];
-     if(d>=r||dark&&dark(X,Y)){const m=Math.floor((1-d/halo)**2*hk*14+bay)/14*f/255;if(m>0)for(let e=0;e<3;e++)out[o*4+e]+=(hc[e]-out[o*4+e])*m;continue}
+     if(d>=r||dark&&dark(X,Y)){const m=Math.floor((1-d/halo)**2*hk*28+bay)/28*f/255;if(m>0)for(let e=0;e<3;e++)out[o*4+e]+=(hc[e]-out[o*4+e])*m;continue}
      /* the disc itself: its seas, and as long as it is day it is only light on top of the sky */
      let q=0;if(seas){let U=X/r*seas,V=Y/r*seas;[U,V]=[U+.05*Math.sin(9*V+1)+.03*Math.sin(17*V),V+.05*Math.sin(8*U+2)+.03*Math.sin(19*U)];for(const[u,v,p,w,g]of SEAS)q+=g*Math.exp(-1.15*(((U-u)/p)**2+((V-v)/w)**2));q=Math.floor(Math.min(1,Math.max(0,1.9*q-.62))*3+.5+(bay-.5)*.55)/3}
-     const m=k**.6*(1-.5*q*(1-k))*f/255;for(let e=0;e<3;e++){const s=out[o*4+e]/255,v=c[e]/255,l=1-(1-s)*(1-.62*v);out[o*4+e]+=((l+(v-l)*k*k)*(1-q*[.24,.19,.14][e])-s)*255*m}}};
+     const m=k**.6*f/255;for(let e=0;e<3;e++){const s=out[o*4+e]/255,v=c[e]/255*(1-q*[.24,.19,.14][e]),l=1-(1-s)*(1-.62*v);out[o*4+e]+=(l+(v-l)*k*k-s)*255*m}}};
   const step=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},hex=c=>[1,3,5].map(j=>parseInt(c.slice(j,j+2),16)),m=Sky.moon(t,lat,lon),mr=i.moon??11,dim=step(4,-7,s.a);
   if(m.a>-4&&dim>0){const full=1-Math.abs(2*m.age-1),side=(m.age<.5)===(lat>=0)?1:-1,e=Math.cos(2*Math.PI*m.age);disc(path(m,mr),mr,hex(i.mooncolour??'#eef3df'),.97*dim,mr*5,.42*dim*full**2,hex(i.moonhalo??i.mooncolour??'#eef3df'),(x,y)=>x*side<e*Math.sqrt(Math.max(0,mr*mr-y*y)),lat>=0?1:-1)}
   if(s.a>-3){const low=step(14,0,s.a),r=i.disc??12,a=hex('#fffbe6'),eve=Math.min(1,Math.max(0,.5+s.h/24)),e=hex(i.lowsun??'#ffb45e'),f=hex(i.lowset??i.lowsun??'#ffb45e'),b=e.map((q,j)=>q+(f[j]-q)*eve);disc(path(s,r),r,a.map((q,j)=>q+(b[j]-q)*low),1,r*(5+2*low),.55)}
