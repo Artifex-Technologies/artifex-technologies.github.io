@@ -222,4 +222,6 @@ canvas{display:block;flex:none}
 }
 @media(max-width:760px){.cap{grid-template-columns:1fr}.vers li{grid-template-columns:104px minmax(0,1fr);gap:4px 16px}.vers p{grid-column:1/-1;padding-top:6px}.vers img{grid-row:auto}}
 @media(max-width:600px){.order li{grid-template-columns:1fr}.in{padding-inline:16px}}
-@media(prefers-reduced-motion:reduce){.up *,.up *::before,.up *::after{animation:none!important;transition:none!important}}
+.still .up *,.still .up *::before,.still .up *::after{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){html:not(.js) .up *{animation:none!important;transition:none!important}}
+.calm{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:14px 0 4px;padding:12px 16px;background:var(--panel);border-radius:10px}.calm span{flex:1 1 18rem}

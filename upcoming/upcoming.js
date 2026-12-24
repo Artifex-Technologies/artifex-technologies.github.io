@@ -1,7 +1,7 @@
 /* The page /upcoming/: the pictures and the mock-up of the desktop. It stores nothing and loads nothing but the page's own pictures. */
 {
 const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
-const still=matchMedia('(prefers-reduced-motion: reduce)');
+const less=matchMedia('(prefers-reduced-motion: reduce)'),still={matches:less.matches};document.documentElement.classList.toggle('still',still.matches);
 let S={tab:'layout',layout:'mac',scene:'yakushima',pic:'yakushima',fy:'island',names:'0',play:true,grow:1.7,fold:'1',glass:'1',wins:'1',rec:false,timer:false,
  folds:['shield','game','weather','sound'],w:['clock','weather','sun','next','batt','media','month','system']};
 const PICS=JSON.parse($('#pics').textContent);
@@ -125,7 +125,9 @@ function bars(c,tm){const n=+c.dataset.n,x=c.getContext('2d'),W=c.width,H=c.heig
   else{x.fillStyle='#35e6d8';const b=4,g=2;for(let y=0;y<Math.max(1,Math.round(h/2/(b+g)));y++){x.fillRect(i*step,H/2+1+y*(b+g),bw,b);x.fillRect(i*step,H/2-1-b-y*(b+g),bw,b)}}}}
 function frame(){clockT+=.05;$$('canvas.viz').forEach(c=>c.offsetParent&&bars(c,clockT))}
 function run(){clearInterval(loop);loop=0;if(S.play&&!still.matches&&!document.hidden)loop=setInterval(frame,50);else for(let i=0;i<(S.play?14:26);i++)frame()}
-document.addEventListener('visibilitychange',run);still.addEventListener('change',()=>{run();place()});
+document.addEventListener('visibilitychange',run);/* a browser that asks for less motion gets a still page and a button that moves it all the same */
+const calm=on=>{still.matches=on;document.documentElement.classList.toggle('still',on);$('#move').textContent=on?'Show the movement':'Stop the movement';$('#calm span').textContent=on?'This browser asks for less motion, so the dock, the lock screen and the music bars stand still here.':'The dock, the lock screen and the music bars move now.';run();place()};
+$('#calm').hidden=!less.matches;less.addEventListener('change',()=>{$('#calm').hidden=!less.matches;calm(less.matches)});$('#move').onclick=()=>calm(!still.matches);
 function tell(k){say=k;open=false;paintFy();clearTimeout(sayT);sayT=setTimeout(()=>{say='';paintFy()},3400)}
 
 /* ---------- all of it ---------- */
