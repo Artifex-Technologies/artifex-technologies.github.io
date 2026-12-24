@@ -10,8 +10,8 @@
 <link rel="stylesheet" href="/style.css?v=f78bf4bc4f">
 <link rel="icon" type="image/png" href="/img/favicon.png">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
-<link rel="stylesheet" href="/upcoming/upcoming.css?v=b731c31f72">
-<script src="/upcoming/upcoming.js?v=42511225bf" defer></script>
+<link rel="stylesheet" href="/upcoming/upcoming.css?v=92a840e178">
+<script src="/upcoming/upcoming.js?v=bce3e7c1aa" defer></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Artifex Technologies">
 <meta property="og:title" content="Upcoming changes">
@@ -135,6 +135,8 @@
 </div>
 <div class="panel" id="p-dock" role="tabpanel" aria-labelledby="t-dock">
  <label class="seg"><span>Magnification</span><input type="range" id="grow" min="1" max="2" step=".1"></label><output id="grown" for="grow"></output>
+ <button class="b tog" type="button" id="hide2" role="switch" aria-checked="false"><i></i>Auto-hide</button>
+ <p class="tell" id="dockhint"></p>
 </div>
 <div class="panel" id="p-task" role="tabpanel" aria-labelledby="t-task" hidden>
  <div class="seg" data-set="edge" role="group" aria-label="Position"><span class="wide">Position</span><button class="b" type="button" value="bottom">Bottom</button><button class="b" type="button" value="top">Top</button><button class="b" type="button" value="left">Left</button><button class="b" type="button" value="right">Right</button></div>
@@ -225,10 +227,10 @@ Documents  Music  Pictures
 
 <div class="asa bleed" id="asa" aria-hidden="true"></div>
 <section class="what bleed" id="plan"><div class="in"><h2>What each part does</h2><div class="g">
-<div><h3>Dock</h3><p>Icons grow in a smooth curve under the pointer, with the dock at the bottom, left or right. They grow to one and a half times their size at first; a slider takes that up to twice, or turns it off. Reduce motion turns it off too. In early tests it took less work to draw than the current dock does standing still.</p></div>
+<div><h3>Dock</h3><p>Icons grow in a smooth curve under the pointer, with the dock at the bottom, left or right. They grow to one and a half times their size at first; a slider takes that up to twice, or turns it off. Reduce motion turns it off too. The dock can also hide itself, as it already can today. In early tests it took less work to draw than the current dock does standing still.</p></div>
 <div><h3>Taskbar</h3><p>Windows Style has one taskbar in place of the dock and the top bar. It can sit on any edge of the screen, with the icons centered or at one end, and it can hide itself. The Start menu, Quick settings and Notifications open right next to it. All of this is already in Labyrinth OS. New are Fylgja in the taskbar, the glass, and choosing which icons go behind the arrow.</p></div>
 <div><h3>Tiling</h3><p>One switch, in both styles. Windows line up side by side instead of overlapping, and the dock or the taskbar stays where it is. Tiling is already in Labyrinth OS.</p></div>
-<div><h3>Fylgja</h3><p>The small black shape at the top of the screen; in Windows Style it sits in the taskbar. A new installation starts with the island, and you can switch to the notch. While music plays it shows the cover and bars that move with the sound, and the song's name if you want it. Click it to open the player. Connect headphones and it shows their name, then shrinks to a small icon inside a green ring that shows how much battery is left. Do not disturb shrinks to a moon. While music plays, both move next to it, where a timer has its own circle. The bars stop on battery power, in games and with Reduce motion on.</p></div>
+<div><h3>Fylgja</h3><p>The small black shape at the top of the screen; in Windows Style it sits in the taskbar. A new installation starts with the island, and you can switch to the notch. While music plays it shows the cover and bars that move with the sound, and the song's name if you want it. Click it to open the player. Connect headphones and it shows their name, then shrinks to a small icon inside a green ring that shows how much battery is left. Do not disturb shrinks to a moon. While music plays, the island puts them and the timer in small circles next to it; the notch keeps everything inside. The bars stop on battery power, in games and with Reduce motion on.</p></div>
 <div><h3>Fylgja at rest</h3><p>When nothing is going on, Fylgja stays blank. If you want something there, pick a soft glow, a few fireflies or a small flame. The name comes from Norse stories, where a fylgja is a spirit that follows a person through life. The flame is a hitodama, a wandering soul in Japanese folklore.</p></div>
 <div><h3>Top bar</h3><p>Any icon can go behind the arrow. On a wide screen the hidden icons slide out in the bar; on a laptop they open in a row under it. Screen sharing, recordings and unread messages always stay in sight.</p></div>
 <div><h3>Widgets</h3><p>The same widgets in both styles, with or without tiling. They are part of the wallpaper: windows always go above them. One shortcut moves the windows aside and brings them back. There are three sizes, borrowed from the tatami mat: half a mat, one mat and two. The widgets shown here are examples; the final set can differ.</p></div>

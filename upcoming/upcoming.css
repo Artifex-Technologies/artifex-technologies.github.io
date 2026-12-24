@@ -29,7 +29,7 @@ html:not(.js) .up .js-only{display:none}
 .tog i{width:34px;height:20px;border-radius:10px;background:var(--line);position:relative;flex:none;transition:background .2s}
 .tog i::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:var(--ink);transition:transform .2s}
 .tog[aria-checked=true]{border-color:var(--pick)}.tog[aria-checked=true] i{background:var(--pick)}.tog[aria-checked=true] i::after{transform:translateX(14px)}
-.tell{color:var(--soft)}
+.tell{color:var(--soft)}#dockhint,#taskhint{flex-basis:100%}
 label.seg{flex-wrap:nowrap}
 @media(max-width:600px){.panel{gap:8px 14px}.seg>.wide{display:none}label.seg input[type=range]{width:auto;flex:1}#p-app .seg>span:first-child{flex:0 0 100%}.seg>.dots{flex:0 0 100%}.dot{flex:1 1 0;width:auto}.styles{gap:8px}.styles .seg .b{padding-inline:15px}}
 .panel{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;min-height:68px;padding-block:10px 14px}
@@ -114,11 +114,11 @@ button.pill::after{content:"";position:absolute;inset:-9px -4px}
 /* Fylgja */
 .fy{position:absolute;z-index:7;top:3px;left:50%;transform:translateX(-50%);display:flex;gap:5px;align-items:flex-start}
 .fy .body{background:#000;color:#fff;border-radius:17px;height:28px;width:var(--w,96px);overflow:hidden;position:relative;transition:width .38s cubic-bezier(.3,1.25,.4,1),height .38s cubic-bezier(.3,1.15,.4,1),border-radius .3s}
-[data-fy=notch] .fy{top:0}
+[data-fy=notch] .fy{top:0;gap:0}
 [data-fy=notch] .fy .body{border-radius:0 0 14px 14px;height:27px}
-[data-fy=notch] .fy::before,[data-fy=notch] .fy::after{content:"";width:9px;height:9px;flex:none;background:radial-gradient(circle at 0 100%,transparent 8.5px,#000 9px);margin-right:-5px}
-[data-fy=notch] .fy::after{background:radial-gradient(circle at 100% 100%,transparent 8.5px,#000 9px);margin:0 0 0 -5px;order:1}
-[data-fy=notch] .fy .second{order:2}
+[data-fy=notch] .fy::before,[data-fy=notch] .fy::after{content:"";width:9px;height:9px;flex:none;background:radial-gradient(circle at 0 100%,transparent 8.5px,#000 9px);margin-right:-1px}
+[data-fy=notch] .fy::after{background:radial-gradient(circle at 100% 100%,transparent 8.5px,#000 9px);margin:0 0 0 -1px;order:1}
+[data-fy=notch] .fy.more:not(.open) .body{border-bottom-right-radius:0}[data-fy=notch] .fy.open .second{display:none}
 .fy.open .body{height:158px!important;border-radius:28px}
 [data-fy=notch] .fy.open .body{border-radius:0 0 28px 28px}
 .fy .face{position:absolute;inset:0;width:100%;display:flex;align-items:center;gap:9px;padding:0 9px 0 6px;font-weight:600;font-size:13.5px;text-align:left;opacity:0;transition:opacity .18s;pointer-events:none}
@@ -139,6 +139,8 @@ canvas{display:block;flex:none}
 .keys button{width:44px;height:36px;display:grid;place-items:center}
 .keys svg{width:22px;height:22px;fill:currentColor;stroke:currentColor;stroke-linejoin:round}
 .second{width:28px;height:28px;border-radius:50%;background:#000;display:grid;place-items:center;animation:in .3s;position:relative;font-size:0}
+[data-fy=notch] .fy .second{width:31px;margin-left:-1px;height:27px;grid-template-rows:27px;border-radius:0;animation:wide .3s}[data-fy=notch] .fy .second.last{border-bottom-right-radius:14px;width:35px;padding-right:4px}[data-fy=notch] .fy.bare .second.last{width:40px;padding-right:9px}
+@keyframes wide{from{width:0;padding:0;opacity:0}}
 .second .i{flex:none}
 .second[hidden]{display:none}
 /* a crescent: between the middle of its outline and that of its weight */
@@ -162,7 +164,8 @@ canvas{display:block;flex:none}
 .fy .face.small{justify-content:center;padding:0}.fy .face em{font-style:normal}
 
 /* dock and taskbar */
-.dock{position:absolute;z-index:5;inset:auto 0 0;height:92px;touch-action:pan-y}
+.dock{position:absolute;z-index:5;inset:auto 0 0;height:92px;touch-action:pan-y;transition:transform .25s cubic-bezier(.3,.8,.3,1)}
+[data-out="0"] .dock:not(:has(:focus-visible)){transform:translateY(100%)}
 .shelf{position:absolute;bottom:8px;height:66px;border-radius:21px}
 .dock button{position:absolute;left:0;bottom:18px;transform-origin:0 100%;will-change:transform}
 .dock button svg{width:100%;height:100%;filter:none}
@@ -176,8 +179,8 @@ canvas{display:block;flex:none}
 [data-layout=win] .bar,[data-layout=win] .dock{display:none}
 [data-edge=bottom] .task{inset:auto 0 0;height:50px;border-top-width:1px}[data-edge=top] .task{inset:0 0 auto;height:50px;border-bottom-width:1px}
 [data-edge=left] .task{inset:0 auto 0 0;width:62px;border-right-width:1px}[data-edge=right] .task{inset:0 0 0 auto;width:62px;border-left-width:1px}
-[data-out="0"][data-edge=bottom] .task:not(:focus-within){transform:translateY(100%)}[data-out="0"][data-edge=top] .task:not(:focus-within){transform:translateY(-100%)}
-[data-out="0"][data-edge=left] .task:not(:focus-within){transform:translateX(-100%)}[data-out="0"][data-edge=right] .task:not(:focus-within){transform:translateX(100%)}
+[data-out="0"][data-edge=bottom] .task:not(:has(:focus-visible)){transform:translateY(100%)}[data-out="0"][data-edge=top] .task:not(:has(:focus-visible)){transform:translateY(-100%)}
+[data-out="0"][data-edge=left] .task:not(:has(:focus-visible)){transform:translateX(-100%)}[data-out="0"][data-edge=right] .task:not(:has(:focus-visible)){transform:translateX(100%)}
 .apps{position:absolute;display:flex;gap:4px;transition:transform .25s}
 #end{position:absolute;display:flex;align-items:center;gap:6px}
 [data-side="0"] .apps{left:0;top:2px}[data-side="0"] #end{right:6px;top:0;bottom:0}

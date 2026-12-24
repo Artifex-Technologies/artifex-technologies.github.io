@@ -2,9 +2,9 @@
 {
 const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
 const still={matches:false};
-let S={layout:'mac',tab:{mac:'dock',win:'task'},tile:'0',edge:'bottom',align:'center',hide:'0',card:'',find:'',lit:-1,look:'auto',accent:'auto',door:'rain',head:false,bright:100,vol:60,mute:false,dnd:false,left:0,mins:30,mo:0,
+let S={layout:'mac',tab:{mac:'dock',win:'task'},tile:'0',edge:'bottom',align:'center',hide:'0',hide2:'0',card:'',find:'',lit:-1,look:'auto',accent:'auto',door:'rain',head:false,bright:100,vol:60,mute:false,dnd:false,left:0,mins:30,mo:0,
  on:{wifi:true,bt:true,plane:false,save:false,night:false,dark:true},notes:[0,1,2],scene:'yakushima',pic:'yakushima',fy:'island',names:'0',idle:'blank',play:true,grow:1.5,fold:'1',glass:'1',wins:'1',rec:false,timer:false,
- folds:['shield','game','weather','sound'],w:['clock','weather','sun','next','batt','media','month','system']};
+ folds:['wifi','shield','game','weather','sound','batt'],w:['clock','weather','sun','next','batt','media','month','system']};
 const PICS=JSON.parse($('#pics').textContent);
 const root=document.documentElement,bar=()=>root.style.setProperty('--sb',innerWidth-root.clientWidth+'px');root.classList.add('js');bar();addEventListener('resize',bar);
 const desk=$('#desk'),use=(n,c='i')=>`<svg class="${c}"><use href="#${n}"/></svg>`;
@@ -94,7 +94,8 @@ function fit(){const g=$('#wg'),end=desk.clientHeight-(desk.clientWidth<=680?S.l
  $$('.w',g).forEach(w=>w.style.display='');$$('.w',g).forEach(w=>{if(g.offsetTop+w.offsetTop+w.offsetHeight>end)w.style.display='none'})}
 /* what the bar, the dock or the taskbar take from each edge */
 const side=()=>S.layout==='win'&&(S.edge==='left'||S.edge==='right'),thick=()=>side()?62:50;
-function edges(){const e={t:0,r:0,b:0,l:0};if(S.layout==='mac'){e.t=30;e.b=desk.clientWidth<=680?70:78}else if(S.hide==='0')e[S.edge[0]]=thick();return e}
+const hid=()=>S[S.layout==='win'?'hide':'hide2']==='1',deep=()=>S.layout==='win'?thick():desk.clientWidth<=680?70:78;
+function edges(){const e={t:0,r:0,b:0,l:0};if(S.layout==='mac'){e.t=30;if(!hid())e.b=deep()}else if(!hid())e[S.edge[0]]=thick();return e}
 
 /* ---------- bar, dock, taskbar ---------- */
 const extra=['shield','game','weather'],sys={wifi:'Network',shield:'Security',game:'Games',weather:'Weather',sound:'Sound',batt:'Battery'};
@@ -139,12 +140,12 @@ const lasts=()=>S.play?'song':S.head?'buds':S.dnd?'moon':'rest',beside2=()=>{con
 /* the room those circles take */
 const circles=()=>Object.values(beside2()).filter(Boolean).length*33;
 function paintFy(){const win=S.layout==='win',v=side(),f=say||lasts(),narrow=desk.clientWidth<=680;let name=S.names==='1',w,h=36,tight=v;
- const by=beside2();for(const k in by)$('#'+k).hidden=!by[k];$('#dndword').textContent=S.dnd?'On':'Off';fy.dataset.idle=S.idle;$$('[data-hold]').forEach(b=>b.setAttribute('aria-pressed',S[b.dataset.hold]));$('#fyname').style.display=name&&!v?'':'none';
+ const by=beside2();for(const k in by)$('#'+k).hidden=!by[k];{const small=$$('.second',fy),shown=small.filter(e=>!e.hidden);small.forEach(e=>e.classList.toggle('last',e===shown.at(-1)));fy.classList.toggle('more',!!shown.length)}const bare=!win&&S.fy==='notch'&&f==='rest'&&S.idle==='blank'&&circles()>0;fy.classList.toggle('bare',bare);$('#dndword').textContent=S.dnd?'On':'Off';fy.dataset.idle=S.idle;$$('[data-hold]').forEach(b=>b.setAttribute('aria-pressed',S[b.dataset.hold]));$('#fyname').style.display=name&&!v?'':'none';
  if(win){if(fy.parentNode!==$('#tf'))$('#tf').append(fy);const more=circles(),full={rest:44,song:name?236:80,head:186,buds:36,dnd:186,moon:36,low:196}[f];
   if(v){w=48;h={rest:44,song:62,moon:36,buds:36}[f]||58}else w=full;
   const free=place2(v?h+more:Math.min(80,full)+more)+(v?0:Math.min(80,full));if(!v&&w>free){if(f==='song'){name=free>=150;w=name?free:80}else{tight=true;w=80}}
   const box=$('#tf').style;box.width=w+(v?0:more)+'px';box.height=h+(v?more:0)+'px';place2(0)}
- else{if(fy.parentNode!==desk)desk.insertBefore(fy,dock);fy.style.transform='';const full={rest:S.fy==='notch'?92:52,song:name?352:78,head:178,buds:S.fy==='notch'?44:28,dnd:182,moon:S.fy==='notch'?44:28,low:196}[f];
+ else{if(fy.parentNode!==desk)desk.insertBefore(fy,dock);fy.style.transform='';const full={rest:bare?10:S.fy==='notch'?circles()?46:92:52,song:name?352:78,head:178,buds:S.fy==='notch'?circles()?36:44:28,dnd:182,moon:S.fy==='notch'?circles()?36:44:28,low:196}[f];
   let r=room(f==='song'&&name?150:full);if(f==='song'&&name&&r<150){name=false;r=room(78)}w=f==='song'?(name?Math.min(full,r):78):full}
  const W0=narrow?310:330;fy.classList.toggle('open',open);fy.classList.toggle('tight',win&&tight);$('.body',fy).style.setProperty('--w',(open?W0:w)+'px');$('.body',fy).style.setProperty('--h',h+'px');$('#fyname').style.display=name&&!v?'':'none';$('.face[data-f=song]',fy).style.justifyContent=name?'':'space-between';
  /* in the taskbar the player opens beside it, as every card does */
@@ -230,17 +231,17 @@ const drop0=ok=>{const to=drag?.to;drag=null;drop.hidden=true;if(to)addEventList
 task.addEventListener('pointerdown',e=>{if(!e.button&&e.isPrimary&&!e.target.closest('.fy.open'))drag={x:e.clientX,y:e.clientY,id:e.pointerId}});
 addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id||!drag.to&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<10)return;const d=desk.getBoundingClientRect();drag.to=drop.dataset.edge=edgeAt(e.clientX-d.left,e.clientY-d.top);drop.hidden=false});
 addEventListener('pointerup',e=>drag&&e.pointerId===drag.id&&drop0(true));addEventListener('pointercancel',e=>drag&&e.pointerId===drag.id&&drop0(false));
-const peek=on=>{clearTimeout(away);out=on||S.hide==='0';desk.dataset.out=out?1:0};
-const leave=()=>{clearTimeout(away);away=setTimeout(()=>{if(!S.card&&!open&&!drag)peek(false)},400)};
-const reach=e=>{if(S.hide==='0'||S.layout!=='win')return;const d=desk.getBoundingClientRect(),far={bottom:d.bottom-e.clientY,top:e.clientY-d.top,left:e.clientX-d.left,right:d.right-e.clientX}[S.edge];far<(out?thick()+24:e.pointerType==='touch'?28:8)?peek(true):out&&leave()};
-desk.addEventListener('pointermove',reach);desk.addEventListener('pointerdown',reach);desk.addEventListener('pointerleave',()=>S.hide==='1'&&leave());
+const peek=on=>{clearTimeout(away);out=on||!hid();desk.dataset.out=out?1:0};
+const leave=()=>{clearTimeout(away);away=setTimeout(()=>{if(S.layout==='mac'?!want:!S.card&&!open&&!drag)peek(false)},400)};
+const reach=e=>{if(!hid())return;const mac=S.layout==='mac',d=desk.getBoundingClientRect(),far={bottom:d.bottom-e.clientY,top:e.clientY-d.top,left:e.clientX-d.left,right:d.right-e.clientX}[mac?'bottom':S.edge];far<(out?mac&&want?140:deep()+24:e.pointerType==='touch'?28:8)?peek(true):out&&leave()};
+desk.addEventListener('pointermove',reach);desk.addEventListener('pointerdown',reach);desk.addEventListener('pointerleave',e=>e.pointerType!=='touch'&&hid()&&leave());
 
 /* ---------- all of it ---------- */
-function paint(){const e=edges(),win=S.layout==='win',tab=S.tab[S.layout],D=desk.dataset;Object.assign(D,{layout:S.layout,scene:S.scene,fy:win?'island':S.fy,glass:S.glass,fold:S.fold,wins:S.wins,tile:S.tile,edge:S.edge,side:side()?1:0});for(const k in e)desk.style.setProperty('--e'+k,e[k]+'px');if(!win||S.hide==='0')peek(true);light();
+function paint(){const e=edges(),win=S.layout==='win',tab=S.tab[S.layout],D=desk.dataset;Object.assign(D,{layout:S.layout,scene:S.scene,fy:win?'island':S.fy,glass:S.glass,fold:S.fold,wins:S.wins,tile:S.tile,edge:S.edge,side:side()?1:0});for(const k in e)desk.style.setProperty('--e'+k,e[k]+'px');if(!hid())peek(true);light();
  $$('.tabs button').forEach(b=>{const on=b.id==='t-'+tab;b.hidden=!b.dataset.in.includes(S.layout);b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;$('#p-'+b.id.slice(2)).hidden=!on});
  $$('[data-set]').forEach(g=>$$('button',g).forEach(b=>b.setAttribute('aria-pressed',S[g.dataset.set]===b.value)));
  $('.own').classList.toggle('on',S.accent!=='auto'&&!$('.dots [aria-pressed=true]'));$('#tiling').setAttribute('aria-checked',S.tile==='1');$('.bar .app').textContent=S.tile==='1'&&S.wins==='1'?'Terminal':'Desktop';$('#aside').hidden=S.tile==='0';$('#aside').textContent=S.wins==='1'?'Show the desktop':'Bring the windows back';$('#shape').hidden=win;
- $('#hide').setAttribute('aria-checked',S.hide==='1');$('#atstart').textContent=side()?'Icons at the top':'Icons on the left';$('#taskhint').textContent=S.hide==='1'?`${matchMedia('(pointer:coarse)').matches?'Tap':'Move the pointer to'} the ${S.edge} edge to bring it back.`:'You can also drag it to another edge.';
+ $('#hide').setAttribute('aria-checked',S.hide==='1');$('#hide2').setAttribute('aria-checked',S.hide2==='1');$('#atstart').textContent=side()?'Icons at the top':'Icons on the left';const back=e=>`${matchMedia('(pointer:coarse)').matches?'Tap':'Move the pointer to'} the ${e} edge to bring it back.`;$('#taskhint').textContent=S.hide==='1'?back(S.edge):'You can also drag it to another edge.';$('#dockhint').textContent=S.hide2==='1'?back('bottom'):matchMedia('(pointer:coarse)').matches?'Slide a finger along the icons.':'Move the pointer along the icons.';
  $('#glass').setAttribute('aria-checked',S.glass==='1');$('#foldb').textContent=S.fold==='1'?'Show the icons':'Hide the icons';$$('.recb').forEach(b=>b.textContent=S.rec?'Stop the recording':'Start a recording');$('#rec').hidden=$('#rec2').hidden=!S.rec;
  $('#grow').value=S.grow;$('#grown').textContent=S.grow>1?S.grow.toFixed(1)+' times':'Off';
  $('#pick').innerHTML=Object.entries(W).map(([k,v])=>`<button class="b" type="button" value="${k}" aria-pressed="${S.w.includes(k)}">${v[0]}</button>`).join('');
@@ -253,12 +254,12 @@ const set=(k,v)=>{S[k]=v;paint()};
 const tabTo=k=>{S.tab[S.layout]=k;open=false;S.find='';S.mo=0;S.card=CARD[k]?k:'';if(S.card)peek(true);paint()};
 $('.tabs').onclick=e=>{const b=e.target.closest('button');if(b){tabTo(b.id.slice(2));const r=$('.tabs');r.scrollTo({left:b.offsetLeft-r.offsetLeft-(r.clientWidth-b.offsetWidth)/2,behavior:'smooth'})}};
 $('.tabs').onkeydown=e=>{const b=$$('.tabs button').filter(q=>!q.hidden),i=b.indexOf(document.activeElement),k={ArrowRight:(i+1)%b.length,ArrowLeft:(i+b.length-1)%b.length,Home:0,End:b.length-1}[e.key];if(k===undefined||i<0)return;e.preventDefault();b[k].click();b[k].focus()};
-$$('[data-set]').forEach(g=>g.onclick=e=>{const b=e.target.closest('button'),k=g.dataset.set;if(b){if(k==='names'&&!S.play)S.play=true;if(k==='idle'){S.play=S.head=S.dnd=false;say=''}if(k==='layout'){S.card='';say=''}if(PICS[b.value])S.pic=b.value;open=false;set(k,b.value);if(k==='door')shut(true)}});
+$$('[data-set]').forEach(g=>g.onclick=e=>{const b=e.target.closest('button'),k=g.dataset.set;if(b){if(k==='names'&&!S.play)S.play=true;if(k==='idle'){S.play=S.head=S.dnd=false;say=''}if(k==='layout'){S.card='';say='';setTimeout(()=>{peek(true);if(hid())leave()})}if(PICS[b.value])S.pic=b.value;open=false;set(k,b.value);if(k==='door')shut(true)}});
 $('#own').oninput=e=>set('accent',e.target.value);
 $('#tiling').onclick=()=>{S.wins='1';S.lit=S.tile==='1'?-1:2;set('tile',S.tile==='1'?'0':'1')};$('#aside').onclick=()=>set('wins',S.wins==='1'?'0':'1');
-$('#hide').onclick=()=>{S.hide=S.hide==='1'?'0':'1';S.card='';open=false;paint();if(S.hide==='1')leave()};
+for(const k of['hide','hide2'])$('#'+k).onclick=()=>{S[k]=S[k]==='1'?'0':'1';S.card='';open=false;paint();if(hid())leave()};
 $$('[data-card]').forEach(b=>{if(b.id!=='startb')b.onclick=e=>card(b.dataset.card,!b.closest('.panel'))});$('#apps').addEventListener('click',e=>{if(e.target.closest('#startb'))card('start',true)});
-let show;$('#grow').oninput=e=>{S.grow=+e.target.value;$('#grown').textContent=S.grow>1?S.grow.toFixed(1)+' times':'Off';px=rest(mine.length/2-.5|0);want=1;go();if(t===1)place();clearTimeout(show);show=setTimeout(()=>{want=0;go()},1500)};
+let show;$('#grow').oninput=e=>{S.grow=+e.target.value;$('#grown').textContent=S.grow>1?S.grow.toFixed(1)+' times':'Off';px=rest(mine.length/2-.5|0);want=1;peek(true);go();if(t===1)place();clearTimeout(show);show=setTimeout(()=>{want=0;go();if(hid())leave()},1500)};
 $('#playb').onclick=()=>set('play',!S.play);$('#timer').onclick=()=>set('timer',!S.timer);
 $$('[data-say]').forEach(b=>b.onclick=()=>tell(b.dataset.say));
 $$('[data-hold]').forEach(b=>b.onclick=()=>{if(b.dataset.hold==='dnd')hush();else{S.head=!S.head;if(S.head)tell('head');else say=''}paint()});
