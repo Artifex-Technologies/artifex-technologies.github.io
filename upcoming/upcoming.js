@@ -1,9 +1,9 @@
 /* The page /upcoming/: the pictures and the mock-up of the desktop. It stores nothing and loads nothing but the page's own pictures. */
 {
 const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
-const less=matchMedia('(prefers-reduced-motion: reduce)'),still={matches:false};
+const still={matches:false};
 let S={layout:'mac',tab:{mac:'dock',win:'task'},tile:'0',edge:'bottom',align:'center',hide:'0',card:'',find:'',lit:-1,look:'auto',accent:'auto',door:'rain',head:false,bright:100,vol:60,mute:false,dnd:false,left:0,mins:30,mo:0,
- on:{wifi:true,bt:true,plane:false,save:false,night:false,dark:true},notes:[0,1,2],scene:'yakushima',pic:'yakushima',fy:'island',names:'0',play:true,grow:1.5,fold:'1',glass:'1',wins:'1',rec:false,timer:false,
+ on:{wifi:true,bt:true,plane:false,save:false,night:false,dark:true},notes:[0,1,2],scene:'yakushima',pic:'yakushima',fy:'island',names:'0',idle:'blank',play:true,grow:1.5,fold:'1',glass:'1',wins:'1',rec:false,timer:false,
  folds:['shield','game','weather','sound'],w:['clock','weather','sun','next','batt','media','month','system']};
 const PICS=JSON.parse($('#pics').textContent);
 const root=document.documentElement,bar=()=>root.style.setProperty('--sb',innerWidth-root.clientWidth+'px');root.classList.add('js');bar();addEventListener('resize',bar);
@@ -139,7 +139,7 @@ const lasts=()=>S.play?'song':S.head?'buds':S.dnd?'moon':'rest',beside2=()=>{con
 /* the room those circles take */
 const circles=()=>Object.values(beside2()).filter(Boolean).length*33;
 function paintFy(){const win=S.layout==='win',v=side(),f=say||lasts(),narrow=desk.clientWidth<=680;let name=S.names==='1',w,h=36,tight=v;
- const by=beside2();for(const k in by)$('#'+k).hidden=!by[k];$('#dndword').textContent=S.dnd?'On':'Off';$$('[data-hold]').forEach(b=>b.setAttribute('aria-pressed',S[b.dataset.hold]));$('#fyname').style.display=name&&!v?'':'none';
+ const by=beside2();for(const k in by)$('#'+k).hidden=!by[k];$('#dndword').textContent=S.dnd?'On':'Off';fy.dataset.idle=S.idle;$$('[data-hold]').forEach(b=>b.setAttribute('aria-pressed',S[b.dataset.hold]));$('#fyname').style.display=name&&!v?'':'none';
  if(win){if(fy.parentNode!==$('#tf'))$('#tf').append(fy);const more=circles(),full={rest:44,song:name?236:80,head:186,buds:36,dnd:186,moon:36,low:196}[f];
   if(v){w=48;h={rest:44,song:62,moon:36,buds:36}[f]||58}else w=full;
   const free=place2(v?h+more:Math.min(80,full)+more)+(v?0:Math.min(80,full));if(!v&&w>free){if(f==='song'){name=free>=150;w=name?free:80}else{tight=true;w=80}}
@@ -169,9 +169,9 @@ function bars(c,tm){const n=+c.dataset.n,x=c.getContext('2d'),W=c.width,H=c.heig
   else{x.fillStyle=S.on.dark?'#35e6d8':'#0b8279';const b=4,g=2;for(let y=0;y<Math.max(1,Math.round(h/2/(b+g)));y++){x.fillRect(i*step,H/2+1+y*(b+g),bw,b);x.fillRect(i*step,H/2-1-b-y*(b+g),bw,b)}}}}
 function frame(){clockT+=.05;$$('canvas.viz').forEach(c=>c.offsetParent&&bars(c,clockT))}
 function run(){clearInterval(loop);loop=0;if(S.play&&!still.matches&&!document.hidden)loop=setInterval(frame,50);else for(let i=0;i<(S.play?14:26);i++)frame()}
-document.addEventListener('visibilitychange',run);/* everything moves from the start; a browser that asks for less motion also gets a button that turns it off */
-const calm=on=>{still.matches=on;document.documentElement.classList.toggle('still',on);$('#move').textContent=on?'Turn on animations':'Turn off animations';run();place()};
-$('#move').hidden=!less.matches;less.addEventListener('change',()=>{$('#move').hidden=!less.matches});$('#move').onclick=()=>calm(!still.matches);
+document.addEventListener('visibilitychange',run);/* everything moves from the start; the Animations switch turns it off */
+const calm=on=>{still.matches=on;document.documentElement.classList.toggle('still',on);$('#move').setAttribute('aria-checked',!on);run();place()};
+$('#move').onclick=()=>calm(!still.matches);
 const hush=()=>{S.dnd=!S.dnd;if(!S.dnd)S.left=0;tell('dnd')};
 function tell(k){say=k;open=false;paintFy();clearTimeout(sayT);sayT=setTimeout(()=>{say='';paintFy()},3400)}
 
@@ -241,7 +241,7 @@ function paint(){const e=edges(),win=S.layout==='win',tab=S.tab[S.layout],D=desk
  $$('[data-set]').forEach(g=>$$('button',g).forEach(b=>b.setAttribute('aria-pressed',S[g.dataset.set]===b.value)));
  $('.own').classList.toggle('on',S.accent!=='auto'&&!$('.dots [aria-pressed=true]'));$('#tiling').setAttribute('aria-checked',S.tile==='1');$('.bar .app').textContent=S.tile==='1'&&S.wins==='1'?'Terminal':'Desktop';$('#aside').hidden=S.tile==='0';$('#aside').textContent=S.wins==='1'?'Show the desktop':'Bring the windows back';$('#shape').hidden=win;
  $('#hide').setAttribute('aria-checked',S.hide==='1');$('#atstart').textContent=side()?'Icons at the top':'Icons on the left';$('#taskhint').textContent=S.hide==='1'?`${matchMedia('(pointer:coarse)').matches?'Tap':'Move the pointer to'} the ${S.edge} edge to bring it back.`:'You can also drag it to another edge.';
- $('#glass').setAttribute('aria-pressed',S.glass==='1');$('#foldb').textContent=S.fold==='1'?'Show the icons':'Hide the icons';$$('.recb').forEach(b=>b.textContent=S.rec?'Stop the recording':'Start a recording');$('#rec').hidden=$('#rec2').hidden=!S.rec;
+ $('#glass').setAttribute('aria-checked',S.glass==='1');$('#foldb').textContent=S.fold==='1'?'Show the icons':'Hide the icons';$$('.recb').forEach(b=>b.textContent=S.rec?'Stop the recording':'Start a recording');$('#rec').hidden=$('#rec2').hidden=!S.rec;
  $('#grow').value=S.grow;$('#grown').textContent=S.grow>1?S.grow.toFixed(1)+' times':'Off';
  $('#pick').innerHTML=Object.entries(W).map(([k,v])=>`<button class="b" type="button" value="${k}" aria-pressed="${S.w.includes(k)}">${v[0]}</button>`).join('');
  paintPic();paintWall();paintBar();fillDock();paintWidgets();times();paintFy();paintCard()}
@@ -253,7 +253,7 @@ const set=(k,v)=>{S[k]=v;paint()};
 const tabTo=k=>{S.tab[S.layout]=k;open=false;S.find='';S.mo=0;S.card=CARD[k]?k:'';if(S.card)peek(true);paint()};
 $('.tabs').onclick=e=>{const b=e.target.closest('button');if(b){tabTo(b.id.slice(2));const r=$('.tabs');r.scrollTo({left:b.offsetLeft-r.offsetLeft-(r.clientWidth-b.offsetWidth)/2,behavior:'smooth'})}};
 $('.tabs').onkeydown=e=>{const b=$$('.tabs button').filter(q=>!q.hidden),i=b.indexOf(document.activeElement),k={ArrowRight:(i+1)%b.length,ArrowLeft:(i+b.length-1)%b.length,Home:0,End:b.length-1}[e.key];if(k===undefined||i<0)return;e.preventDefault();b[k].click();b[k].focus()};
-$$('[data-set]').forEach(g=>g.onclick=e=>{const b=e.target.closest('button'),k=g.dataset.set;if(b){if(k==='names'&&!S.play)S.play=true;if(k==='layout'){S.card='';say=''}if(PICS[b.value])S.pic=b.value;open=false;set(k,b.value);if(k==='door')shut(true)}});
+$$('[data-set]').forEach(g=>g.onclick=e=>{const b=e.target.closest('button'),k=g.dataset.set;if(b){if(k==='names'&&!S.play)S.play=true;if(k==='idle'){S.play=S.head=S.dnd=false;say=''}if(k==='layout'){S.card='';say=''}if(PICS[b.value])S.pic=b.value;open=false;set(k,b.value);if(k==='door')shut(true)}});
 $('#own').oninput=e=>set('accent',e.target.value);
 $('#tiling').onclick=()=>{S.wins='1';S.lit=S.tile==='1'?-1:2;set('tile',S.tile==='1'?'0':'1')};$('#aside').onclick=()=>set('wins',S.wins==='1'?'0':'1');
 $('#hide').onclick=()=>{S.hide=S.hide==='1'?'0':'1';S.card='';open=false;paint();if(S.hide==='1')leave()};
