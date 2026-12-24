@@ -11,7 +11,8 @@ When tools/apps.toml exists, this also writes applications/index.html (the apps 
 in Agora) and puts a wide card to it at the top of the Applications group.
 
 Each tools/pages/<slug>.html (a title line, a description line, then the body's HTML) becomes <slug>/index.html with the
-landing page's header and footer: pages written by hand, such as About and Contact.
+landing page's header and footer: pages written by hand, such as About and Contact. When <slug>/<slug>.css, <slug>/<slug>.js
+or <slug>/share.png are there, the page gets that style, that script, or that picture for links shared elsewhere.
 
 Last, it writes sitemap.xml for search engines: the landing page, each project page, the applications page and those pages,
 each with the day it last changed (its last commit, or today when it has changes not committed yet). robots.txt points to it.
@@ -303,6 +304,8 @@ def page(p, head, foot):
     btns = [f'<a class="btn main" href="{GITHUB}{esc(p["repo"])}">View on GitHub</a>']
     if p.get("get"):
         btns.append(f'<a class="btn" href="{esc(p["get"]["href"])}">{esc(p["get"]["label"])}</a>')
+    if p.get("next"):
+        btns.append(f'<a class="btn" href="{esc(p["next"]["href"])}">{esc(p["next"]["label"])}</a>')
     out.append('<div class="btns">' + "".join(btns) + '</div>')
     if len(sections) > 1:
         links = "".join(f'<li><a href="#{s["id"]}">{esc(s["title"])}</a></li>' for s in sections)
@@ -442,6 +445,23 @@ def cards(index_html, projects):
     return new
 
 
+def extras(slug, title, line):
+    """What a hand-written page brings along in its own folder, for its <head>."""
+    out = []
+    if (ROOT / slug / f"{slug}.css").exists():
+        out.append(f'<link rel="stylesheet" href="{asset(f"{slug}/{slug}.css")}">')
+    if (ROOT / slug / f"{slug}.js").exists():
+        out.append(f'<script src="{asset(f"{slug}/{slug}.js")}" defer></script>')
+    if (ROOT / slug / "share.png").exists():
+        host = "https://" + (ROOT / "CNAME").read_text().strip()
+        w, h = png_size(ROOT / slug / "share.png")
+        out += [f'<meta property="og:{k}" content="{esc(str(v))}">' for k, v in (
+            ("type", "website"), ("site_name", "Artifex Technologies"), ("title", title), ("description", line),
+            ("url", f"{host}/{slug}/"), ("image", host + asset(f"{slug}/share.png")), ("image:width", w), ("image:height", h))]
+        out.append('<meta name="twitter:card" content="summary_large_image">')
+    return out
+
+
 def plain_pages(head, foot):
     """Writes <slug>/index.html for each tools/pages/<slug>.html (its first line the title, its second the description
     for search engines, not shown on the page, the rest the body's HTML, under the page's heading) and returns the slugs."""
@@ -451,7 +471,7 @@ def plain_pages(head, foot):
         if not re.fullmatch(r"[a-z0-9-]+", slug):
             sys.exit(f"{f.name}: page names are lowercase letters, digits and dashes")
         title, line, body = f.read_text().split("\n", 2)
-        out = top(esc(title), line, head)
+        out = top(esc(title), line, head, extras(slug, title, line))
         out.append(f'<section class="phead"><div><h1>{esc(title)}</h1></div></section>')
         out += [body.strip(), '</main>', foot, '</body>', '</html>', '']
         (ROOT / slug).mkdir(exist_ok=True)
