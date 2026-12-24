@@ -4,7 +4,7 @@ const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelecto
 const still={matches:false};
 let S={layout:'mac',tab:{mac:'dock',win:'task'},tile:'0',edge:'bottom',align:'center',hide:'0',hide2:'0',card:'',find:'',lit:-1,look:'auto',accent:'auto',door:'rain',head:false,bright:100,vol:60,mute:false,dnd:false,left:0,mins:30,mo:0,
  on:{wifi:true,bt:true,plane:false,save:false,night:false,dark:true},notes:[0,1,2],scene:'yakushima',pic:'yakushima',fy:'island',names:'0',idle:'blank',play:true,grow:1.5,fold:'1',glass:'1',wins:'1',rec:false,timer:false,
- lay:'even',recent:'1',short:['files','down','gear'],all:false,box:null,form:'small',kind:'All',page:0,pins:[0,1,10,3,{name:'Media',apps:[16,15,4,17]},5,6,14,11,2,7,8,12,18,25],
+ lay:'even',recent:'1',short:['net','files','gear'],all:false,box:null,form:'small',kind:'All',page:0,pins:[0,1,10,3,{name:'Media',apps:[16,15,4,17]},5,6,14,11,2,7,8,12,18,25],
  folds:['wifi','shield','game','weather','sound','batt'],w:['clock','weather','sun','next','batt','media','month','system']};
 const PICS=JSON.parse($('#pics').textContent);
 const root=document.documentElement,bar=()=>root.style.setProperty('--sb',innerWidth-root.clientWidth+'px');root.classList.add('js');bar();addEventListener('resize',bar);
@@ -205,7 +205,7 @@ const search='<input type="search" placeholder="Search apps" aria-label="Search 
 const found2=()=>S.order&&flat(S.order).filter(i=>(' '+apps[i][0].toLowerCase()).includes(' '+asks())).sort(byName),small=()=>desk.clientWidth<=680;
 /* the Start menu: rows of pins and of recent things in each layout, recent things, shortcuts */
 const LAY={pins:[3,1],even:[2,3],recent:[1,5]},RECENT=[[18,'Chess','New app'],[13,'Cedar gate.pdf','12 minutes ago'],[3,'Shopping list','2 hours ago'],[6,'Paper lantern','Yesterday'],[16,'Himeji in April','Yesterday']];
-const SHORT={files:['Files','folder',0],down:['Downloads','down',0],gear:['Settings','cog',8],docs:['Documents','page',0],music:['Music','note',0],pics:['Pictures','photo',0]};
+const SHORT={net:['Network','wifi',8],files:['Minos','folder',0],gear:['Settings','cog',8],docs:['Documents','page',0],down:['Downloads','down',0],music:['Music','note',0],pics:['Pictures','photo',0]};
 const allApps=()=>asks()?found2().map(i=>`<button type="button" data-app="${i}">${tile(apps[i])}${apps[i][0]}</button>`).join('')||none:`<div class="kin rove">${KINDS.map(k=>{const L=flat(S.order).filter(i=>apps[i][5]===k);return`<button type="button" data-kind="${k}">${nest(L)}<span>${k}<small>${L.length} apps</small></span></button>`}).join('')}</div>`;
 /* the drawer: how many icons fit and how large they are; in the small one a cut row shows that there is more */
 let geo={};
