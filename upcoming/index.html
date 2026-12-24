@@ -10,8 +10,8 @@
 <link rel="stylesheet" href="/style.css?v=f78bf4bc4f">
 <link rel="icon" type="image/png" href="/img/favicon.png">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
-<link rel="stylesheet" href="/upcoming/upcoming.css?v=cb56f12f36">
-<script src="/upcoming/upcoming.js?v=569b6cb800" defer></script>
+<link rel="stylesheet" href="/upcoming/upcoming.css?v=b731c31f72">
+<script src="/upcoming/upcoming.js?v=42511225bf" defer></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Artifex Technologies">
 <meta property="og:title" content="Upcoming changes">
@@ -74,7 +74,7 @@
 
 <p class="about"><a href="/projects/labyrinth-os/">Labyrinth OS</a> is a Linux distro for everyday use and gaming, and <a href="/projects/yggdrasil/">Yggdrasil</a> is its desktop. The next big version gives it a new look: a dock with icons that grow under the pointer, a small island called Fylgja that shows what's playing, widgets that are part of the wallpaper, and wallpapers and a lock screen inspired by old Japanese architecture.</p>
 <p class="about">The new look is not in a release yet, and details can still change. You can try it out further down: pick macOS Style or Windows Style, move the pointer along the dock, drag the taskbar to another edge, play a song or lock the screen.</p>
-<nav class="toc" aria-label="On this page"><ul><li><a href="#pictures">Wallpapers</a></li><li><a href="#names">Names</a></li><li><a href="#desktop">Try out the Desktop</a></li><li><a href="#plan">What each part does</a></li></ul></nav>
+<nav class="toc" aria-label="On this page"><ul><li><a href="#pictures">Wallpapers</a></li><li class="js-only"><a href="#day">Living wallpaper</a></li><li><a href="#names">Names</a></li><li><a href="#desktop">Try out the Desktop</a></li><li><a href="#plan">What each part does</a></li></ul></nav>
 
 <section class="pics bleed" id="pictures" aria-labelledby="ptitle">
 <div class="roll" id="roll" tabindex="0" role="group" aria-label="The whole wallpaper. It scrolls sideways."><div><img id="big" src="/upcoming/img/yakushima.webp" data-id="yakushima" alt="Pixel art: a dark cedar forest by moonlight; in a huge hollow stump a small shrine glows" width="860" height="360"><span id="ring" hidden></span></div></div>
@@ -95,6 +95,14 @@
 </div>
 </div></section>
 
+<section class="daypic bleed js-only" id="day" aria-labelledby="dayt" data-day="/upcoming/img/hilltown.day" data-zones="/upcoming/zones.json">
+<canvas id="sky" width="860" height="360" role="img" aria-label="Pixel art: a hillside town above a city, at the hour that the slider shows"></canvas>
+<div class="in"><div class="daybar"><button class="b" id="dplay" type="button">Play the day</button><input type="range" id="dtime" min="0" max="1439" step="1" value="720" aria-label="Time of day"><output id="dclock" for="dtime"></output></div>
+<div class="seg" id="dphase" role="group" aria-label="Go to"><button class="b" type="button" value="now">Now</button><button class="b" type="button" value="rise">Sunrise</button><button class="b" type="button" value="day">Day</button><button class="b" type="button" value="set">Sunset</button><button class="b" type="button" value="night">Night</button></div>
+<h2 id="dayt">Living wallpaper</h2>
+<p>This hillside town follows the real sunrise and sunset where you are. The lights come on one by one at dusk, the moon shows its real phase, and the old cat on the roof is worth another look after dark.</p>
+<p>In Settings, you will be able to let a wallpaper follow the day or keep it at sunrise, day, sunset, or night. The other wallpapers are getting the same treatment.</p>
+<p class="dsun" id="dsun"></p></div></section>
 <section class="names" id="names"><div>
 <h2>Version names</h2>
 <p>Big versions are named after figures from Japanese folklore. The releases in between are named after towns and islands from that figure's tales, and each gets its own wallpaper with the figure hidden in it.</p>

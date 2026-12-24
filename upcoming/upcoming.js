@@ -282,4 +282,81 @@ if(!still.matches&&'IntersectionObserver'in window&&desk.getBoundingClientRect()
  new IntersectionObserver((e,o)=>{if(e.some(q=>q.intersectionRatio>=.3)){o.disconnect();if(!r.classList.contains('on'))return;pour();start=setTimeout(end,2100);for(const k of['pointerdown','keydown'])addEventListener(k,end,{once:true})}},{threshold:[.3,.6]}).observe(desk)}
 setInterval(()=>{times();if(!new Date().getSeconds())paintWidgets()},1000);
 paint();
+/* One drawing, a whole day. A .day file holds for each point the number of a colour that has a value in twelve lights, the group of lamps that shines there, and
+   how much open sky there is. For a place and a time the two nearest lights are mixed; sun and moon go behind the hills, the moon in its real phase. */
+const Sky=(()=>{const R=Math.PI/180,{sin,cos,tan,asin,acos,atan2,min,max,abs,floor}=Math,mod=(a,b)=>((a%b)+b)%b;
+ const hor=(ra,dec,d,lat,lon)=>{const h=mod(mod(280.46061837+360.98564736629*d+lon,360)-ra+180,360)-180;return[asin(sin(lat*R)*sin(dec*R)+cos(lat*R)*cos(dec*R)*cos(h*R))/R,h]};
+ const eq=(l,b,d)=>{const e=(23.4393-3.563e-7*d)*R;l*=R;b*=R;return[atan2(sin(l)*cos(e)-tan(b)*sin(e),cos(l))/R,asin(sin(b)*cos(e)+cos(b)*sin(e)*sin(l))/R]};
+ const long=d=>{const g=(357.529+.98560028*d)*R;return 280.459+.98564736*d+1.915*sin(g)+.02*sin(2*g)};
+ const sun=(t,lat,lon)=>{const d=t/86400-10957.5,[ra,dec]=eq(long(d),0,d),[a,h]=hor(ra,dec,d,lat,lon);return{a,h,dec}};
+ const moon=(t,lat,lon)=>{const d=t/86400-10957.5,L=218.316+13.176396*d,M=(134.963+13.064993*d)*R,F=(93.272+13.22935*d)*R,D=(297.85+12.190749*d)*R,S=(357.529+.98560028*d)*R,
+  l=L+6.289*sin(M)+1.274*sin(2*D-M)+.658*sin(2*D)+.214*sin(2*M)-.186*sin(S)-.114*sin(2*F),b=5.128*sin(F)+.281*sin(M+F)+.278*sin(M-F),[ra,dec]=eq(l,b,d),[a,h]=hor(ra,dec,d,lat,lon);
+  return{a:a-.95*cos(a*R),h,dec,age:mod(l-long(d),360)/360}};
+ const reach=(alt,dec,lat)=>{const c=(sin(alt*R)-sin(lat*R)*sin(dec*R))/max(1e-6,cos(lat*R)*cos(dec*R));return c>=1?0:c<=-1?180:acos(c)/R};
+ const weights=({a,h,dec},lat)=>{const w=new Float64Array(12),at=[-16,-9,-4,-.5,5];
+  const add=(side,k)=>{const q=side<0?[0,1,2,3,4]:[0,11,10,9,8];if(a<=at[0]){w[0]+=k;return}let i=0;while(i<3&&a>=at[i+1])i++;const t=min(1,(a-at[i])/(at[i+1]-at[i]));w[q[i]]+=k*(1-t);w[q[i+1]]+=k*t};
+  if(a>=5){const u=min(4-1e-9,max(0,(h/max(1e-6,reach(5,dec,lat))+1)*2)),i=floor(u);w[4+i]+=1-(u-i);w[5+i]+=u-i;const k=.5-.5*min(1,(180-abs(h))/12),x=w[4],y=w[8];w[4]=x*(1-k)+y*k;w[8]=y*(1-k)+x*k}
+  else{const k=.5-.5*min(1,min(180-abs(h),reach(5,dec,lat)===0?abs(h):99)/12),s=h<0?-1:1;add(s,1-k);add(-s,k)}
+  return w};
+ /* unix times of sunrise and sunset in the 24 hours from t0 on; null where there is none */
+ const events=(t0,lat,lon)=>{let up=null,down=null,b=sun(t0,lat,lon).a;for(let t=t0+60;t<=t0+86400;t+=60){const n=sun(t,lat,lon).a;if(b<-.833&&n>=-.833)up??=t;if(b>=-.833&&n<-.833)down??=t;b=n}return{up,down}};
+ return{sun,moon,reach,weights,events}})();
+class Day{
+ constructor(buf){const v=new DataView(buf),u=new Uint8Array(buf);if(v.getUint32(0,true)!==0x31594144)throw Error('no day file');const n=v.getUint32(4,true),i=this.info=JSON.parse(new TextDecoder().decode(u.subarray(8,8+n)));
+  const k=(this.w=i.w)*(this.h=i.h);let p=8+n;const take=m=>u.subarray(p,p+=m),pal=take(i.colours*36),lamps=take(i.lamps*4),lo=take(k),hi=take(k),grp=take(k),sh=take(k);this.free=take(k);
+  const lin=new Float32Array(256).map((_,j)=>(j/=255)<=.04045?j/12.92:((j+.055)/1.055)**2.4);
+  this.lab=new Float32Array(i.colours*36);for(let j=0;j<pal.length;j+=3){const r=lin[pal[j]],g=lin[pal[j+1]],b=lin[pal[j+2]],l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
+   this.lab[j]=.2104542553*l+.793617785*m-.0040720468*s;this.lab[j+1]=1.9779984951*l-2.428592205*m+.4505937099*s;this.lab[j+2]=.0259040371*l+.7827717662*m-.808675766*s}
+  this.idx=new Uint16Array(k).map((_,j)=>lo[j]|hi[j]<<8);this.gam=new Uint8ClampedArray(4097).map((_,j)=>255*((j/=4096)<=.0031308?j*12.92:1.055*j**(1/2.4)-.055));
+  /* the points on which a lamp shines, group by group */
+  const g=this.glow=i.groups.map(()=>[]);for(let j=0;j<k;j++)if(grp[j])g[grp[j]-1].push(j);this.shade=sh;this.lamps=lamps;this.mix=new Uint32Array(i.colours);
+  const B=[0];let q=B;for(let e=1;e<8;e*=2){const z=[];for(let y=0;y<e*2;y++)for(let x=0;x<e*2;x++)z.push(4*q[(y%e)*e+x%e]+[0,2,3,1][(y>=e)*2+(x>=e)]);q=z}this.bay=q.map(x=>(x+.5)/64)}
+ lit(g,a,h,clock){const late=g.off==null||(clock>=12?clock:clock+24)<g.off;return h>0?a<g.on&&late:a<(g.out??0)&&(late||g.early!=null&&g.early<=clock&&clock<12)}
+ /* one colour of the picture at that time */
+ colour(c,t,lat,lon){const W=Sky.weights(Sky.sun(t,lat,lon),lat);let L=0,A=0,B=0;for(let j=0;j<12;j++){const o=(c*12+j)*3;L+=this.lab[o]*W[j];A+=this.lab[o+1]*W[j];B+=this.lab[o+2]*W[j]}return`oklab(${L.toFixed(3)} ${A.toFixed(3)} ${B.toFixed(3)})`}
+ /* the picture at unix time t (seconds) for a place whose clock runs tz hours before UTC, as RGBA bytes */
+ frame(t,lat,lon,tz,out=new Uint8ClampedArray(this.w*this.h*4)){const{info:i,w,h,lab,idx,gam,mix}=this,s=Sky.sun(t,lat,lon),W=Sky.weights(s,lat),px=new Uint32Array(out.buffer,out.byteOffset,w*h),on=[];W.forEach((k,j)=>k>1e-6&&on.push([j*3,k]));
+  const g=x=>gam[x<=0?0:x>=1?4096:Math.round(x*4096)];
+  for(let c=0;c<i.colours;c++){let L=0,A=0,B=0;for(const[j,k]of on){const o=c*36+j;L+=lab[o]*k;A+=lab[o+1]*k;B+=lab[o+2]*k}
+   const l=(L+.3963377774*A+.2158037573*B)**3,m=(L-.1055613458*A-.0638541728*B)**3,z=(L-.0894841775*A-1.291485548*B)**3;
+   mix[c]=g(4.0767416621*l-3.3077115913*m+.2309699292*z)|g(-1.2684380046*l+2.6097574011*m-.3413193965*z)<<8|g(-.0041960863*l-.7034186147*m+1.707614701*z)<<16|0xff000000}
+  for(let j=0;j<px.length;j++)px[j]=mix[idx[j]];
+  const path=(b,r)=>{const u=(b.h/Math.max(1,Sky.reach(-.833,b.dec,lat))+1)/2,[x0,y0]=i.rise,[x1,y1]=i.set;return[x0+(x1-x0)*u,y0+(y1-y0)*u+r-i.degree*(b.a+.833)]};
+  const disc=([x,y],r,c,k,halo,hk,dark)=>{hk*=Math.min(1,Math.max(0,1+y/(2*r)));const x0=Math.max(0,Math.floor(x-halo)),x1=Math.min(w,Math.ceil(x+halo)+1),y1=Math.min(h,Math.ceil(y+halo)+1);
+   for(let b=Math.max(0,Math.floor(y-halo));b<y1;b++)for(let a=x0;a<x1;a++){const o=b*w+a,f=this.free[o];if(!f)continue;const X=a+.5-x,Y=b+.5-y,d=Math.hypot(X,Y);if(d>=halo)continue;if(d<r&&dark&&dark(X,Y))continue;
+     const m=(d<r?k:Math.floor((1-d/halo)**2*hk*14+this.bay[(b%8)*8+a%8])/14)*f/255;if(m>0)for(let e=0;e<3;e++)out[o*4+e]+=(c[e]-out[o*4+e])*m}};
+  const step=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},hex=c=>[1,3,5].map(j=>parseInt(c.slice(j,j+2),16)),m=Sky.moon(t,lat,lon),mr=i.moon??11,dim=step(4,-7,s.a);
+  if(m.a>-4&&dim>0){const full=1-Math.abs(2*m.age-1),side=(m.age<.5)===(lat>=0)?1:-1,e=Math.cos(2*Math.PI*m.age);disc(path(m,mr),mr,hex(i.mooncolour??'#eef3df'),.97*dim,mr*5,.42*dim*full**2,(x,y)=>x*side<e*Math.sqrt(Math.max(0,mr*mr-y*y)))}
+  if(s.a>-3){const low=step(14,0,s.a),r=i.disc??12,a=hex('#fffbe6'),eve=Math.min(1,Math.max(0,.5+s.h/24)),e=hex(i.lowsun??'#ffb45e'),f=hex(i.lowset??i.lowsun??'#ffb45e'),b=e.map((q,j)=>q+(f[j]-q)*eve);disc(path(s,r),r,a.map((q,j)=>q+(b[j]-q)*low),1,r*(5+2*low),.55)}
+  const clock=(((t/3600+tz)%24)+24)%24,{lamps,shade}=this;i.groups.forEach((q,n)=>{if(this.lit(q,s.a,s.h,clock))for(const o of this.glow[n]){const p=shade[o]*4,k=lamps[p+3]/255,z=o*4;out[z]+=(lamps[p]-out[z])*k;out[z+1]+=(lamps[p+1]-out[z+1])*k;out[z+2]+=(lamps[p+2]-out[z+2])*k}});
+  return out}
+}
+/* The player: the day of the hillside town, by the clock and the sun of the time zone this computer is set to. Nothing is sent anywhere. */
+{const box=$('#day'),cv=$('#sky'),range=$('#dtime'),play=$('#dplay'),say=$('#dsun');
+const zone=Intl.DateTimeFormat().resolvedOptions().timeZone,tzAt=t=>-new Date(t*1e3).getTimezoneOffset()/60,hm=t=>new Date(t*1e3).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+const midnight=()=>{const d=new Date;return new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()/1e3};
+let day,place,t0,ev,mode='now',t=Date.now()/1e3,left=0,last=0,seen=false,once=still.matches,data,ctx;
+function draw(){day.frame(t,...place,tzAt(t),data.data);ctx.putImageData(data,0,0);range.value=Math.round((t-t0)/60);range.setAttribute('aria-valuetext',hm(t));$('#dclock').textContent=hm(t)}
+function press(){$$('#dphase button').forEach(b=>b.setAttribute('aria-pressed',b.value===mode));play.textContent=mode==='play'?'Stop':'Play the day'}
+function go(m,to){mode=m;if(to!=null)t=to;press();draw()}
+const phase={now:()=>Date.now()/1e3,rise:()=>(ev.up??t0+6*3600)+1100,day:()=>ev.up&&ev.down?(ev.up+ev.down)/2:t0+43200,set:()=>(ev.down??t0+18*3600)-700,night:()=>t0+(22*60+50)*60};
+/* a day takes about half a minute; it goes slower while the sun comes and goes */
+function tick(now){if(mode!=='play')return;requestAnimationFrame(tick);if(!seen||document.hidden){last=now;return}if(now-last<33)return;const dt=Math.min(.1,(now-last)/1e3),{a}=Sky.sun(t,...place),s=dt*(a>-11&&a<9?1700:a<=-11?5200:3900);last=now;
+ left-=s;if(left<=0){go('now',phase.now());return}t+=s;if(t>=t0+86400)t-=86400;draw()}
+function run(){mode='play';left=86400;last=0;press();requestAnimationFrame(tick)}
+play.onclick=()=>mode==='play'?go('held'):run();
+range.oninput=()=>go('held',t0+range.value*60);
+$('#dphase').onclick=e=>{const b=e.target.closest('button');if(b)go(b.value,phase[b.value]())};
+setInterval(()=>{if(mode==='now'&&day&&!document.hidden)go('now',phase.now())},20000);
+async function load(){if(!('DecompressionStream' in window))throw 0;const[r,z]=await Promise.all([fetch(box.dataset.day),fetch(box.dataset.zones)]);if(!r.ok||!z.ok)throw 0;
+ day=new Day(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());const known=(await z.json())[zone];place=known??[40,tzAt(t)*15];
+ t0=midnight();ev=Sky.events(t0,...place);cv.width=day.w;cv.height=day.h;ctx=cv.getContext('2d');data=ctx.createImageData(day.w,day.h);
+ say.textContent=(ev.up&&ev.down?`Today the sun rises at ${hm(ev.up)} and sets at ${hm(ev.down)}`:'The sun does not both rise and set today')+(known?`, by the time zone this computer is set to (${zone.split('/').pop().replaceAll('_',' ')}).`:', by the clock of this computer.')+' That is worked out here in the browser; nothing is sent.';
+ const c=[];for(let k=0;k<=48;k++)c.push(day.colour(day.idx[60*day.w+500],t0+k*1800,place[0],place[1]));range.style.setProperty('--sky',`linear-gradient(90deg,${c})`);
+ go('now',phase.now());start();
+ cv.toBlob(b=>{if(b&&PICS.hilltown){PICS.hilltown.img=URL.createObjectURL(b);if(S.pic==='hilltown')paint()}})}
+new IntersectionObserver(e=>{const on=e.at(-1).isIntersecting;if(on&&!day&&!box.dataset.asked){box.dataset.asked=1;load().catch(()=>box.hidden=true)}},{rootMargin:'900px'}).observe(box);
+/* the first time the picture is in sight, its day goes by once by itself */
+const start=()=>{if(seen&&day&&!once&&mode==='now'){once=true;run()}};
+new IntersectionObserver(e=>{seen=e.at(-1).isIntersecting;start()},{threshold:.6}).observe(cv)}
 }

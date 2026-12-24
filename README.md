@@ -2,7 +2,7 @@
 
 The landing page for Artifex Technologies, served by GitHub Pages. Plain HTML and CSS: no framework, no cookies, and one small script of our own, `viewer.js`, on the project pages. It lets the arrow keys move the screenshot viewer, makes the arrows and thumbnails scroll the viewer without jumping the page, and marks the thumbnail in view; without it the arrows and thumbnails are plain links and still work. It stores nothing and loads nothing from other sites.
 
-The page `/upcoming/` has a style and a script of its own beside it (`upcoming/upcoming.css`, `upcoming/upcoming.js`). The script runs the desktop mock-up and swaps the large picture; without it the pictures, names and notes are all there and only the mock-up is missing. It stores nothing and loads nothing from other sites either.
+The page `/upcoming/` has a style and a script of its own beside it (`upcoming/upcoming.css`, `upcoming/upcoming.js`). The script runs the desktop mock-up and the living wallpaper, and swaps the large picture; without it the pictures, names and notes are all there and only those two are missing. The living wallpaper is one file, `upcoming/img/hilltown.day` (one drawing in twelve lights), and `upcoming/zones.json` names a city for each time zone, for the times of sunrise and sunset. It stores nothing and loads nothing from other sites either.
 
 ## Adding a project or a screenshot
 
