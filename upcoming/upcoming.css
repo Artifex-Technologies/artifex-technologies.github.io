@@ -1,6 +1,7 @@
 /* The page /upcoming/: pictures, names and a mock-up of the desktop. style.css comes first; what is here belongs to .up */
-.up{--field:var(--panel);--ink:var(--text);--soft:var(--dim);--on:var(--text);--on-soft:#c3b9dc;--red:var(--accent);--pick:var(--accent);--pick-ink:#fff}
+.up{--field:var(--panel);--ink:var(--text);--soft:var(--dim);--on:var(--text);--on-soft:#c3b9dc;--red:var(--accent);--pick:#7c54d6;--pick-ink:#fff}
 html:has(.up){overflow-x:clip}
+:where(.up) :where(a,button,input,summary,[tabindex]){scroll-margin-top:5rem}
 :where(.up) *{min-width:0}
 :where(.up) :where(button,input,label){font:inherit;color:inherit}
 :where(.up) button{border:0;background:none;padding:0;cursor:pointer}
@@ -20,8 +21,10 @@ html:has(.up){overflow-x:clip}
 .up #desktop,.up section{scroll-margin-top:5rem}
 html:not(.js) .up .js-only{display:none}
 
-.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-inline:-6px}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;margin-inline:-6px;
+ --l:0px;--r:0px;mask:linear-gradient(90deg,transparent,#000 var(--l),#000 calc(100% - var(--r)),transparent);-webkit-mask:linear-gradient(90deg,transparent,#000 var(--l),#000 calc(100% - var(--r)),transparent)}
 .tabs button{flex:none;min-height:44px;padding:0 12px;color:var(--soft);font-weight:600;border-bottom:3px solid transparent}
+@media(min-width:900px){.tabs button{padding:0 9px}}
 .tabs button[aria-selected=true]{color:var(--ink);border-color:var(--red)}
 .styles{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:18px 0 10px}
 .styles .seg .b{padding-inline:20px}
@@ -106,7 +109,7 @@ button.pill::after{content:"";position:absolute;inset:-9px -4px}
 .rec i{width:9px;height:9px;border-radius:50%;background:#fff;opacity:1}.rec em{font-style:normal}.now .d{margin-right:4px}
 /* what gives way when the bar is short of room: the unfolded icons go into a row under it, then the date and the app's name, then the arrow */
 [data-under="1"] .fold{position:absolute;top:33px;right:0;display:block;background:var(--tint);border-radius:12px;padding:5px;transform:translateY(-8px);pointer-events:none;transition:.2s;margin:0}
-[data-under="1"][data-fold="0"] .fold{transform:none;background:#101a35;pointer-events:auto}
+[data-under="1"][data-fold="0"] .fold{transform:none;background:var(--solid);pointer-events:auto}
 [data-under="1"] .fold .pill{background:none}
 [data-short="1"] .bar .app,[data-short="1"] .now .d,[data-short="1"] #stay .pill:not(:last-child),[data-few="1"] #unfold,[data-few="1"] #stay,[data-narrow="1"] .rec em{display:none!important}
 @keyframes in{from{transform:scale(.6);opacity:0}}
@@ -121,18 +124,18 @@ button.pill::after{content:"";position:absolute;inset:-9px -4px}
 [data-fy=notch] .fy.more:not(.open) .body{border-bottom-right-radius:0}[data-fy=notch] .fy.open .second{display:none}
 .fy.open .body{height:158px!important;border-radius:28px}
 [data-fy=notch] .fy.open .body{border-radius:0 0 28px 28px}
-.fy .face{position:absolute;inset:0;width:100%;display:flex;align-items:center;gap:9px;padding:0 9px 0 6px;font-weight:600;font-size:13.5px;text-align:left;opacity:0;transition:opacity .18s;pointer-events:none}
-.fy .face.on{opacity:1;pointer-events:auto}
+.fy .face{position:absolute;inset:0;width:100%;display:flex;align-items:center;gap:9px;padding:0 9px 0 6px;font-weight:600;font-size:13.5px;text-align:left;opacity:0;visibility:hidden;transition:opacity .18s,visibility .18s;pointer-events:none}
+.fy .face.on{opacity:1;visibility:visible;transition:opacity .18s;pointer-events:auto}
 .fy .face>span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fy .face small{font-size:inherit;font-weight:400;color:#c9c9d2}
 .cover{border-radius:5px;flex:none}
 canvas{display:block;flex:none}
 .rest{justify-content:center}
-.fy .player{position:absolute;left:0;top:0;width:330px;height:158px;padding:16px 18px;opacity:0;pointer-events:none;transition:opacity .2s}
-.fy.open .player{opacity:1;pointer-events:auto}
-.player .t{display:flex;gap:12px;align-items:center}
-.player .t div{flex:1}.player .t div>*{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.player b{font-size:16px}.player .t span{color:#b9b9c6}
+.fy .player{position:absolute;left:0;top:0;width:var(--pw,330px);height:158px;padding:16px 18px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s,visibility .2s}
+.fy.open .player{opacity:1;visibility:visible;transition:opacity .2s;pointer-events:auto}
+.player .track{display:flex;gap:12px;align-items:center}
+.player .track div{flex:1}.player .track div>*{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.player b{font-size:16px}.player .track span{color:#b9b9c6}
 .time{display:flex;gap:9px;align-items:center;font-size:13px;color:#b9b9c6;margin-top:9px}
 .time i{flex:1;height:5px;border-radius:3px;background:#3a3a44;overflow:hidden}.time i::before{content:"";display:block;height:100%;width:62%;background:#fff}
 .keys{display:flex;justify-content:center;gap:16px;margin-top:3px}
@@ -184,7 +187,7 @@ canvas{display:block;flex:none}
 .apps{position:absolute;display:flex;gap:4px;transition:transform .25s}
 #end{position:absolute;display:flex;align-items:center;gap:6px}
 [data-side="0"] .apps{left:0;top:2px}[data-side="0"] #end{right:6px;top:0;bottom:0}
-[data-side="1"] .apps{top:0;left:9px;flex-direction:column}[data-side="1"] #end{bottom:6px;left:0;right:0;flex-direction:column}
+[data-side="1"] .task{touch-action:pan-y}[data-side="1"] .apps{top:0;left:9px;flex-direction:column}[data-side="1"] #end{bottom:6px;left:0;right:0;flex-direction:column}
 .task button.a{width:43px;height:45px;display:grid;place-items:center;position:relative;border-radius:9px;flex:none}
 .task button.a svg{width:29px;height:29px}
 .task button.a:hover,.task .t:is(button):hover,.task .t[aria-expanded=true],.task button.a.on{background:color-mix(in srgb,currentColor 14%,transparent)}
@@ -218,7 +221,7 @@ canvas{display:block;flex:none}
 [data-dark="0"] .tiles>div{background:#f7f5ef;color:#20283f;border-color:rgba(20,16,40,.2)}[data-dark="0"] .tiles>div:first-child{border-color:var(--strong)}[data-dark="0"] .tiles pre{color:#20283f}
 .pane.tray{width:auto}.pane.notes{width:392px}
 .box{background:var(--cb);border:1px solid var(--cl);border-radius:16px;padding:12px;overflow:hidden;flex:none}
-.pane.in{animation:up .2s cubic-bezier(.2,.8,.3,1)}
+.pane.new{animation:up .2s cubic-bezier(.2,.8,.3,1)}
 @keyframes up{from{opacity:0;transform:translateY(8px)}}
 .pane h3{font-size:15px;margin:0;white-space:nowrap}
 .pane .head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pane .head h3{flex:1 0 auto}
@@ -252,7 +255,7 @@ canvas{display:block;flex:none}
 .nt>div{flex:1}.nt .app{font-size:12.5px;opacity:.74}
 .nt button{width:36px;height:36px;display:grid;place-items:center;border-radius:9px;opacity:.75}
 .pane table{width:100%;border-collapse:collapse;text-align:center;font-size:13.5px;margin-top:4px}
-.pane th{font-weight:400;opacity:.6}.pane td,.pane th{height:27px;padding:0}.pane td.far{opacity:.4}
+.pane th{font-weight:400;opacity:.75}.pane td,.pane th{height:27px;padding:0}.pane td.far{opacity:.66}
 .pane td.now span{display:inline-grid;place-items:center;width:27px;height:27px;border-radius:50%;background:var(--strong);color:var(--onstrong);font-weight:700}
 .pane .ar{width:40px;height:34px;display:grid;place-items:center;border-radius:9px}
 .min{display:flex;align-items:center;gap:4px;border-top:1px solid var(--cl);margin:8px -12px -12px;padding:8px 12px}.min output{min-width:4.6em;text-align:center}.min .pl{margin-left:auto}
@@ -266,13 +269,13 @@ canvas{display:block;flex:none}
 .wg{position:absolute;z-index:2;left:14px;top:44px;display:grid;grid-template-columns:repeat(var(--cols),var(--c));grid-auto-rows:var(--c);gap:var(--u);--c:122px;--cols:3;grid-auto-flow:dense}
 .w{border-radius:20px;padding:10px 12px;font-size:13px;line-height:1.3;position:relative;overflow:hidden;display:flex;flex-direction:column;font-weight:600}
 .w.m{grid-column:span 2}
-.w em{font-style:normal;font-weight:400;opacity:.86}
+.w em{font-style:normal;font-weight:400;opacity:.95;white-space:nowrap}
 .w .big{font-size:30px;line-height:1.05;font-weight:700;letter-spacing:-.01em}
 .w .acc{color:var(--acc)}
-.w .end{margin-top:auto}
+.w .end{margin-top:auto}.w svg.end{min-height:0}
 .row{display:flex;gap:10px;align-items:center;justify-content:space-between}
 .w table{border-collapse:collapse;width:100%;font-size:10.5px;font-weight:400;text-align:center;line-height:1}
-.w td,.w th{padding:0;height:14px;font-weight:inherit}.w th{opacity:.7}
+.w td,.w th{padding:0;height:min(14px,(var(--c) - 38px)/var(--rows));font-weight:inherit}.w th{opacity:.9}
 .w td.now{background:var(--strong);color:var(--onstrong);border-radius:50%;font-weight:700}
 .ring text{font:600 11px "Atkinson Hyperlegible",system-ui,sans-serif;fill:currentColor;text-anchor:middle}
 [data-layout=win] .wg{left:auto;right:calc(var(--er) + 14px);top:calc(var(--et) + 14px);direction:rtl}[data-layout=win] .w{direction:ltr}
@@ -302,8 +305,8 @@ canvas{display:block;flex:none}
 .ranma{position:absolute;inset:0 0 auto;height:60px;border-bottom:9px solid #3b2418;background:#f3e8d2;transform:translateY(-102%);transition:transform .7s .15s}
 .shut .leaf,.shut .ranma{transform:none}
 .shut.shoji{pointer-events:auto}
-.say{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;color:#241812;text-align:center;opacity:0;transition:opacity .25s;width:100%;font-size:17px}
-.shut .say{opacity:1;transition-delay:.7s}
+.say{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;color:#241812;text-align:center;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;width:100%;font-size:17px}
+.shut .say{opacity:1;visibility:visible;transition-delay:.7s}
 .say span{background:rgba(255,250,240,.93);border-radius:26px;padding:20px 38px 22px}
 .say b{display:block;font-size:72px;line-height:1;letter-spacing:-.02em}
 .say u{display:inline-block;margin-top:14px;text-decoration:none;font-weight:700;background:#a92f1b;color:#fff;border-radius:12px;padding:10px 20px}
@@ -325,14 +328,13 @@ canvas{display:block;flex:none}
 @container (max-width:1080px){.wg{--cols:2}}
 @container (max-width:680px){
  .bar .ws i{display:none}
- .fy .player{width:310px}
  .wg{--cols:3;--c:calc((100cqw - 20px - var(--el) - var(--er) - 2*var(--u))/3);--u:8px;left:10px;top:42px}
  [data-layout=win] .wg{right:calc(var(--er) + 10px);top:calc(var(--et) + 10px)}
  .task .t{padding:0 4px;min-width:32px;gap:5px}#end{gap:2px;right:3px}.task button.a{width:38px}.apps{gap:1px}#unfold2{min-width:26px;padding:0}.when b{min-width:16px;font-size:11px;line-height:16px;padding:0 3px}[data-side="1"] .when{flex-direction:column;gap:2px}.st .i:nth-child(2){display:none}
  .pane.start .all{max-height:200px}
  .w{border-radius:18px;padding:9px 10px;font-size:12.5px;line-height:1.25}
  .w .big{font-size:25px}
- .w table{font-size:9.5px}.w td,.w th{height:13px}
+ .w table{font-size:9.5px}
  .shelf{height:58px}
  .tiles{grid-template:1.1fr 1fr/1fr}.tiles>div:first-child{grid-row:auto}.tiles>div:last-child{display:none}
  .say b{font-size:58px}
