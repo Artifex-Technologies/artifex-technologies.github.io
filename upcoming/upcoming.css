@@ -187,7 +187,7 @@ canvas{display:block;flex:none}
 .apps{position:absolute;display:flex;gap:4px;transition:transform .25s}
 #end{position:absolute;display:flex;align-items:center;gap:6px}
 [data-side="0"] .apps{left:0;top:2px}[data-side="0"] #end{right:6px;top:0;bottom:0}
-[data-side="1"] .task{touch-action:pan-y}[data-side="1"] .apps{top:0;left:9px;flex-direction:column}[data-side="1"] #end{bottom:6px;left:0;right:0;flex-direction:column}
+[data-side="1"] .apps{top:0;left:9px;flex-direction:column}[data-side="1"] #end{bottom:6px;left:0;right:0;flex-direction:column}
 .task button.a{width:43px;height:45px;display:grid;place-items:center;position:relative;border-radius:9px;flex:none}
 .task button.a svg{width:29px;height:29px}
 .task button.a:hover,.task .t:is(button):hover,.task .t[aria-expanded=true],.task button.a.on{background:color-mix(in srgb,currentColor 14%,transparent)}
