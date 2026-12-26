@@ -157,7 +157,7 @@ function paintFy(){const win=S.layout==='win',v=side(),f=say||lasts(),narrow=des
  const W0=Math.min(narrow?310:330,desk.clientWidth-(win&&v?thick()+16:16));fy.style.setProperty('--pw',W0+'px');fy.classList.toggle('open',open);fy.classList.toggle('tight',win&&tight);$('.body',fy).style.setProperty('--w',(open?W0:w)+'px');$('.body',fy).style.setProperty('--h',h+'px');$('#fyname').style.display=name&&!v?'':'none';$('.face[data-f=song]',fy).style.justifyContent=name?'':'space-between';
  /* in the taskbar the player opens beside it, as every card does */
  if(win){const t=$('#tf'),d=desk.getBoundingClientRect(),q=t.getBoundingClientRect(),[x,y]=beside(q.left-d.left+q.width/2,q.top-d.top+q.height/2,W0,158);fy.style.transform=open?`translate(${x-(q.left-d.left)}px,${y-(q.top-d.top)}px)`:'none'}
- $$('.face',fy).forEach(e=>{const on=!open&&e.dataset.f===f;e.classList.toggle('on',on);if(e.matches('button'))e.tabIndex=on?0:-1});$$('.player button',fy).forEach(b=>b.tabIndex=open?0:-1);
+ $$('.face',fy).forEach(e=>{const on=!open&&e.dataset.f===f;e.classList.toggle('on',on);if(e.matches('button'))e.tabIndex=on?0:-1});$$('.player :is(button,input)',fy).forEach(b=>b.tabIndex=open?0:-1);
  $$('.pp use').forEach(u=>u.setAttribute('href',S.play?'#pause':'#play'));$$('.pp').forEach(b=>b.setAttribute('aria-label',S.play?'Pause':'Play'));$('#playb').textContent=S.play?'Pause the song':'Play a song';$('#timer').setAttribute('aria-pressed',S.timer);run()}
 /* the taskbar's apps: as many as fit beside the far end, in the middle or at the start; need = what Fylgja takes at least; gives the room that is left */
 function place2(need){const t=$('#task'),a=$('#apps'),e=$('#end'),tf=$('#tf'),v=side(),n=v?'offsetHeight':'offsetWidth',L=v?t.clientHeight:t.clientWidth,rest=e[n]-tf[n]+(need||tf[n]),list=$$('.a',a);
@@ -175,6 +175,11 @@ function bars(c,tm){const n=+c.dataset.n,x=c.getContext('2d'),W=c.width,H=c.heig
   const h=Math.max(few?bw:4,Math.min(1,l[i])*H);
   if(few){x.fillStyle=['#ffd9a0','#ffc285','#ff9f72','#f47a5c','#ff9f72','#ffc285'][i];x.beginPath();x.roundRect(i*step+(step-bw)/2,(H-h)/2,bw,h,bw/2);x.fill()}
   else{x.fillStyle=S.on.dark?'#35e6d8':'#0b8279';const b=4,g=2;for(let y=0;y<Math.max(1,Math.round(h/2/(b+g)));y++){x.fillRect(i*step,H/2+1+y*(b+g),bw,b);x.fillRect(i*step,H/2-1-b-y*(b+g),bw,b)}}}}
+/* the open player's timeline: it goes on while the song plays, and can be dragged */
+const song=$('#song');let songT=126;
+function songAt(t){const say=n=>`${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`;songT=t;song.value=t;song.style.setProperty('--at',`calc(6px + ${t/song.max} * (100% - 12px))`);$('#sat').textContent=say(t);$('#left').textContent='-'+say(song.max-t);song.setAttribute('aria-valuetext',`${say(t)} of ${say(+song.max)}`)}
+song.oninput=()=>songAt(+song.value);songAt(songT);
+setInterval(()=>{if(S.play&&seen&&!document.hidden)songAt((songT+1)%song.max)},1000);
 function frame(){clockT+=.05;$$('canvas.viz').forEach(c=>c.offsetParent&&bars(c,clockT))}
 if('IntersectionObserver'in window)new IntersectionObserver(e=>{seen=e.at(-1).isIntersecting;run();if(seen&&!still.matches&&locked==='rain')pour()}).observe(desk);
 function run(){clearInterval(loop);loop=0;if(!seen)return;if(S.play&&!still.matches&&!document.hidden)loop=setInterval(frame,50);else for(let i=0;i<(S.play?14:26);i++)frame()}
@@ -393,7 +398,7 @@ $$('.recb').forEach(b=>b.onclick=()=>set('rec',!S.rec));
 $('#which').onclick=e=>{const k=e.target.value;if(k){S.folds=S.folds.includes(k)?S.folds.filter(q=>q!==k):[...S.folds,k];S.fold='0';paint();$(`#which [value=${k}]`).focus()}};
 $('#pick').onclick=e=>{const k=e.target.value;if(k){S.w=S.w.includes(k)?S.w.filter(q=>q!==k):[k,...S.w];paint();$(`#pick [value=${k}]`).focus()}};
 $('#glass').onclick=()=>set('glass',S.glass==='1'?'0':'1');
-desk.addEventListener('click',e=>{const f=e.target.closest('.face');if(e.target.closest('.pp')){S.play=!S.play;paintFy();return}if(f){open=true;S.card='';paintCard();paintFy();if(!e.detail)$('.player .pp',fy).focus({preventScroll:true});return}if(open&&!e.target.closest('.player')){open=false;paintFy()}/* the path is the one at the click: a card draws itself anew while it is told */
+desk.addEventListener('click',e=>{const f=e.target.closest('.face');if(e.target.closest('.pp')){S.play=!S.play;paintFy();return}if(e.target.closest('.keys button'))songAt(0);if(f){open=true;S.card='';paintCard();paintFy();if(!e.detail)$('.player .pp',fy).focus({preventScroll:true});return}if(open&&!e.target.closest('.player')){open=false;paintFy()}/* the path is the one at the click: a card draws itself anew while it is told */
  if(S.card&&!e.composedPath().some(q=>q.id==='card'||q.id==='mini'||q.className==='bar'||q.dataset?.card))shutCard(false)});
 /* the lock screen: the rain, or the paper doors */
 const DOOR={rain:'#enter',shoji:'#unlock'};

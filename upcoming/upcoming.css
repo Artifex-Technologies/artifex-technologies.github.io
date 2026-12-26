@@ -133,6 +133,15 @@ canvas{display:block;flex:none}
 .player .track{display:flex;gap:12px;align-items:center}
 .player .track div{flex:1}.player .track div>*{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .player b{font-size:16px}.player .track span{color:#b9b9c6}
+.time{display:flex;align-items:center;gap:9px;height:20px;margin-top:8px;font-size:12px;color:#a5a5ae;font-variant-numeric:tabular-nums}
+.time span{min-width:27px}.time span:last-child{text-align:right}
+.time input{--at:50%;--line:4px;appearance:none;flex:1;min-width:0;width:0;height:24px;margin:0;background:none;cursor:pointer}
+.time input:is(:hover,:active,:focus-visible){--line:7px}
+.time input::-webkit-slider-runnable-track{height:var(--line);border-radius:4px;background:linear-gradient(90deg,#d8d8de var(--at),#48484f 0);transition:height .15s}
+.time input::-moz-range-track{height:var(--line);border-radius:4px;background:linear-gradient(90deg,#d8d8de var(--at),#48484f 0)}
+.time input::-webkit-slider-thumb{appearance:none;width:12px;height:12px;margin-top:-3px;background:none}
+.time input::-moz-range-thumb{width:12px;height:12px;border:0;background:none}
+.fy .player .keys{gap:22px;margin-top:2px}.fy .player .keys button{width:52px;height:42px}.fy .player .keys svg{width:29px;height:29px}.fy .player .keys .pp svg{width:36px;height:36px}
 .keys{display:flex;justify-content:center;gap:16px;margin-top:3px}
 .keys button{width:44px;height:36px;display:grid;place-items:center}
 .keys svg{width:22px;height:22px;fill:currentColor;stroke:currentColor;stroke-linejoin:round}
