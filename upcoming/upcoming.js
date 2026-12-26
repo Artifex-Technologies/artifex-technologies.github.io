@@ -19,11 +19,15 @@ const leafD=(()=>{const a=[-125,-82,-40,0,40,82,125],l=[.5,.78,.95,1.08,.95,.78,
  a.forEach((d,i)=>{p.push(at(d-13,l[i]*.52),at(d,l[i]),at(d+13,l[i]*.52));if(i<6)p.push(at((d+a[i+1])/2,.27))});p.push([.05,.12],[.05,.62],[-.05,.62]);return p})();
 const leaf=(x,y,s,rot,c,o=1)=>{const k=Math.cos(rot)*s,m=Math.sin(rot)*s;return el(path(leafD.map(([a,b])=>[x+a*k-b*m,y+a*m+b*k])),c,o<1?`opacity="${o}"`:'')};
 const purple=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="a" cx=".13" cy=".3" r=".5"><stop stop-color="#6a45b4"/><stop offset="1" stop-color="#6a45b4" stop-opacity="0"/></radialGradient><radialGradient id="b" cx=".88" cy=".6" r=".42"><stop stop-color="#48298a"/><stop offset="1" stop-color="#48298a" stop-opacity="0"/></radialGradient></defs><rect width="1600" height="1000" fill="#150d28"/><rect width="1600" height="1000" fill="url(#a)"/><rect width="1600" height="1000" fill="url(#b)"/></svg>`;
-/* three songs: the art of each cover and its strongest colors, the third has no cover and takes the color of the wallpaper */
-let paper='#ff8f74',nth=0;const SONGS=[{name:'Lanterns on the Water',by:'The Night Ferry',len:217,hues:['#d2432c','#f3d9b8','#1f3f73']},
- {name:'Moss and Rain',by:'Cedar Road',len:184,hues:['#3f9a5a','#e8d26a','#1d5a52'],art:'<rect width="60" height="60" fill="#1d5a52"/><circle cx="20" cy="18" r="8" fill="#e8d26a"/><path d="M-2 44 14 24l10 13L40 16l22 30v16H-2Z" fill="#2f7a55"/><path d="M-2 52 12 38l12 11 14-15 24 20v8H-2Z" fill="#3f9a5a"/><path d="M8 4l-3 8M34 5l-3 8M50 8l-3 8M42 22l-3 8M56 26l-3 8" stroke="#bfe3d0" stroke-width="1.6" stroke-linecap="round"/>'},
- {name:'First Take',by:'Garage Session',len:151,art:'<rect width="60" height="60" fill="#2b2d38"/><use href="#note" x="15" y="15" width="30" height="30" style="color:#aab0c4"/>'}];
-const SONG=()=>SONGS[nth],hue=on=>{const h=SONG().hues||[paper,paper,paper];return h.map(q=>clear(q,on,3))};
+/* four songs, each with the art of its cover; the last has none and takes the color of the wallpaper */
+let paper='#ff8f74',nth=0;const SONGS=[{name:'Lanterns on the Water',by:'The Night Ferry',len:217},
+ {name:'Slow Embers',by:'Harbor Lights',len:206,art:'<rect width="60" height="60" fill="#33131c"/><circle cx="-6" cy="34" r="60" fill="#6b1f22"/><circle cx="-6" cy="33" r="52" fill="#a5331f"/><circle cx="-6" cy="32" r="44" fill="#d65a24"/><circle cx="-6" cy="31" r="36" fill="#ec8f3a"/><circle cx="-6" cy="30" r="28" fill="#f5c26b"/><circle cx="-6" cy="29" r="20" fill="#fbe9bd"/>'},
+ {name:'Moss and Rain',by:'Cedar Road',len:184,art:'<rect width="60" height="60" fill="#1d5a52"/><circle cx="20" cy="18" r="8" fill="#e8d26a"/><path d="M-2 44 14 24l10 13L40 16l22 30v16H-2Z" fill="#2f7a55"/><path d="M-2 52 12 38l12 11 14-15 24 20v8H-2Z" fill="#3f9a5a"/><path d="M8 4l-3 8M34 5l-3 8M50 8l-3 8M42 22l-3 8M56 26l-3 8" stroke="#bfe3d0" stroke-width="1.6" stroke-linecap="round"/>'},
+ {name:'First Take',by:'Garage Session',len:151,bare:1,art:'<rect width="60" height="60" fill="#2b2d38"/><use href="#note" x="15" y="15" width="30" height="30" style="color:#aab0c4"/>'}];
+const SONG=()=>SONGS[nth];
+/* the bars are a window on a very soft copy of the cover: twelve spots of it, each the mean of its part, every one made readable on its ground */
+const washes={};function wash(on){const q=SONG(),key=on+(q.bare?paper:q.name);if(washes[key])return washes[key];const c=document.createElement('canvas'),x=c.getContext('2d');c.width=4;c.height=3;x.fillStyle=clear(paper,on,3);x.fillRect(0,0,4,3);washes[key]=c;if(q.bare)return c;
+ const i=new Image;i.onload=()=>{const g=document.createElement('canvas'),y=g.getContext('2d');g.width=g.height=60;y.drawImage(i,0,0,60,60);const d=y.getImageData(0,0,60,60).data;for(let n=0;n<12;n++){const m=[0,0,0];for(let k=0;k<300;k++)for(let v=0;v<3;v++)m[v]+=d[4*((((n>>2)*20+(k/15|0))*60)+n%4*15+k%15)+v]/300;x.fillStyle=clear('#'+m.map(v=>Math.round(v).toString(16).padStart(2,'0')).join(''),on,3);x.fillRect(n%4,n>>2,1,1)}};i.src=url(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60" width="60" height="60">${q.art}</svg>`);return c}
 const url=s=>`data:image/svg+xml,${encodeURIComponent(s)}`;
 /* a color moved toward black or white until it stands out against the ground by the ratio q */
 const hexes=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),clear=(h,on,q)=>{const g=lum(on),to=g>.18?0:255,c=hexes(h);for(let i=0;;i+=5){const m='#'+c.map(v=>Math.round(v+(to-v)*i/100).toString(16).padStart(2,'0')).join(''),l=lum(m);if(i>=100||(Math.max(l,g)+.05)/(Math.min(l,g)+.05)>=q)return m}};
@@ -188,11 +192,12 @@ function beside(x,y,w,h){const W=desk.clientWidth,H=desk.clientHeight,k=thick()+
 /* a made-up song: loudness bands that rise at once and fall slowly */
 const lvl={};let clockT=0,loop=0;
 const wob=(a)=>.5+.5*Math.sin(a)*Math.sin(a*.37+1.3);
-function bars(c,tm){const n=+c.dataset.n,x=c.getContext('2d'),W=c.width,H=c.height,l=lvl[n]??=Array(n).fill(0),beat=.45+.55*Math.max(0,Math.sin(tm*6.6))**2,few=n<10,[h1,h2,h3]=hue(few?'#000000':S.on.dark?'#1b2433':'#eeecf4');x.clearRect(0,0,W,H);
+function bars(c,tm){const n=+c.dataset.n,x=c.getContext('2d'),W=c.width,H=c.height,l=lvl[n]??=Array(n).fill(0),beat=.45+.55*Math.max(0,Math.sin(tm*6.6))**2,few=n<10,soft=wash(few?'#000000':S.on.dark?'#1b2433':'#eeecf4');x.clearRect(0,0,W,H);x.fillStyle='#fff';
  const step=W/n,bw=few?step*.56:step*.72;for(let i=0;i<n;i++){const v=S.play?wob(tm*(2.1+i%5*.7)+i*1.9)*wob(tm*1.3-i*.21)*beat*1.9*(few?1:.55+.6*wob(i*.33-tm*1.1)):0;l[i]=v>l[i]?l[i]+(v-l[i])*.6:l[i]+(v-l[i])*.16;
   const h=Math.max(few?bw:4,Math.min(1,l[i])*H);
-  if(few){x.fillStyle=[h3,h2,h1,h1,h2,h3][i];x.beginPath();x.roundRect(i*step+(step-bw)/2,(H-h)/2,bw,h,bw/2);x.fill()}
-  else{const b=4,g=2;for(let y=0;y<Math.max(1,Math.round(h/2/(b+g)));y++){x.fillStyle=y<2?h1:y<3?h2:h3;x.fillRect(i*step,H/2+1+y*(b+g),bw,b);x.fillRect(i*step,H/2-1-b-y*(b+g),bw,b)}}}}
+  if(few){x.beginPath();x.roundRect(i*step+(step-bw)/2,(H-h)/2,bw,h,bw/2);x.fill()}
+  else{const b=4,g=2;for(let y=0;y<Math.max(1,Math.round(h/2/(b+g)));y++){x.fillRect(i*step,H/2+1+y*(b+g),bw,b);x.fillRect(i*step,H/2-1-b-y*(b+g),bw,b)}}}
+ x.globalCompositeOperation='source-in';x.imageSmoothingQuality='high';x.drawImage(soft,.5,.5,3,2,0,0,W,H);x.globalCompositeOperation='source-over'}
 /* the open player's timeline: it goes on while the song plays, and can be dragged */
 const song=$('#song');let songT=126;
 function songAt(t){const say=n=>`${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`;songT=t;song.value=t;song.style.setProperty('--at',`calc(6px + ${t/song.max} * (100% - 12px))`);$('#sat').textContent=say(t);$('#left').textContent='-'+say(song.max-t);song.setAttribute('aria-valuetext',`${say(t)} of ${say(+song.max)}`)}
