@@ -146,6 +146,17 @@ const lasts=()=>S.play?'song':S.head?'buds':S.dnd?'moon':'rest',beside2=()=>{con
 let less=0;
 /* the room those circles take */
 const circles=()=>Object.values(beside2()).filter(Boolean).length*33;
+/* the day beside the open player (macOS Style, where there is room): the island has the date and the events; the notch the week, the next event and the newest
+   notifications, or, when there are none, a large date over the events */
+let withSong=true;
+const wideFy=()=>S.layout==='mac'&&desk.clientWidth>=640;
+function agenda(){const d=new Date(),h=d.getHours(),at=(a,m)=>`${two((h+a)%24)}:${m}`,notch=S.fy==='notch',news=notch&&!S.dnd?S.notes.filter(i=>i!==1):[],DAY=d.toLocaleDateString('en-US',{weekday:'short'}).toUpperCase(),
+  ev=[['Tea with the carpenter',at(2,'00'),at(3,'00'),'o'],['Walk to the shrine',at(4,'30'),at(5,'30'),'']],list=ev.map(([n,a,b,c])=>`<li class="ev ${c}"><b>${n}</b><span>${a} – ${b}</span></li>`).join('');
+ if(news.length){const week=[-2,-1,0,1,2].map(n=>{const q=new Date(d);q.setDate(d.getDate()+n);return`<span class="${n?'':'now'}${n===0||n===1?' has':''}"${n?'':' aria-current="date"'}><small>${q.toLocaleDateString('en-US',{weekday:n?'narrow':'short'}).toUpperCase()}</small>${two(q.getDate())}</span>`}).join('');
+  return['news',310,166,`<div class="week"><strong>${d.toLocaleDateString('en-US',{month:'short'})}</strong>${week}</div><ul><li class="nw t"><span>${ev[0][1]}</span><b>${ev[0][0]}</b></li>${news.slice(0,2).map(i=>`<li class="nw"><span>${NOTES[i][0]}</span><b>${NOTES[i][1]}</b></li>`).join('')}</ul>`]}
+ if(notch)return['stack',220,192,`<p class="dated"><i>${DAY}</i><b>${d.getDate()}</b></p><ul>${list}</ul>`];
+ const u=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));u.setUTCDate(u.getUTCDate()+4-(u.getUTCDay()||7));const wk=Math.ceil(((u-Date.UTC(u.getUTCFullYear(),0,1))/864e5+1)/7);
+ return['isle',236,158,`<p class="dated"><i>${DAY}</i> ${d.getDate()} <small>W${wk}</small></p><ul>${list}</ul>`]}
 function paintFy(){const win=S.layout==='win',v=side(),f=say||lasts(),narrow=desk.clientWidth<=680;let name=S.names==='1',w,h=36,tight=v;less=0;if(win&&!v)while(circles()&&place2(({rest:44,buds:36,moon:36}[f]||80)+circles())<0)less++;
  const by=beside2();for(const k in by)$('#'+k).hidden=!by[k];{const small=$$('.second',fy),shown=small.filter(e=>!e.hidden);small.forEach(e=>e.classList.toggle('last',e===shown.at(-1)));fy.classList.toggle('more',!!shown.length)}const bare=!win&&S.fy==='notch'&&f==='rest'&&S.idle==='blank'&&circles()>0;fy.classList.toggle('bare',bare);$('#dndword').textContent=S.dnd?'On':'Off';fy.dataset.idle=S.idle;$$('[data-hold]').forEach(b=>b.setAttribute('aria-pressed',S[b.dataset.hold]));$('#fyname').style.display=name&&!v?'':'none';
  if(win){if(fy.parentNode!==$('#tf'))$('#tf').append(fy);const more=circles(),full={rest:44,song:name?236:80,head:186,buds:36,dnd:186,moon:36,low:196}[f];
@@ -154,7 +165,9 @@ function paintFy(){const win=S.layout==='win',v=side(),f=say||lasts(),narrow=des
   const box=$('#tf').style;box.width=w+(v?0:more)+'px';box.height=h+(v?more:0)+'px';place2(0)}
  else{if(fy.parentNode!==desk)desk.insertBefore(fy,dock);fy.style.transform='';const full={rest:bare?10:S.fy==='notch'?circles()?46:92:52,song:name?352:78,head:178,buds:S.fy==='notch'?circles()?36:44:28,dnd:182,moon:S.fy==='notch'?circles()?36:44:28,low:196}[f];
   let r=room(f==='song'&&name?150:full);if(f==='song'&&name&&r<150){name=false;r=room(78)}w=f==='song'?(name?Math.min(full,r):78):full}
- const W0=Math.min(narrow?310:330,desk.clientWidth-(win&&v?thick()+16:16));fy.style.setProperty('--pw',W0+'px');fy.classList.toggle('open',open);fy.classList.toggle('tight',win&&tight);$('.body',fy).style.setProperty('--w',(open?W0:w)+'px');$('.body',fy).style.setProperty('--h',h+'px');$('#fyname').style.display=name&&!v?'':'none';$('.face[data-f=song]',fy).style.justifyContent=name?'':'space-between';
+ let W0=Math.min(narrow?310:330,desk.clientWidth-(win&&v?thick()+16:16)),P=W0;const wide=open&&wideFy();fy.classList.toggle('wide',wide);
+ if(wide){const[k,aw,oh,html]=agenda(),box=$('#agenda');withSong||=S.play;P=k==='stack'?230:P;W0=(withSong?P:0)+aw;fy.classList.toggle('stack',k==='stack');fy.classList.toggle('nosong',!withSong);fy.style.setProperty('--aw',aw+'px');fy.style.setProperty('--oh',oh+'px');if(box.innerHTML!==html)box.innerHTML=html}
+ fy.style.setProperty('--pw',P+'px');fy.classList.toggle('open',open);fy.classList.toggle('tight',win&&tight);$('.body',fy).style.setProperty('--w',(open?W0:w)+'px');$('.body',fy).style.setProperty('--h',h+'px');$('#fyname').style.display=name&&!v?'':'none';$('.face[data-f=song]',fy).style.justifyContent=name?'':'space-between';
  /* in the taskbar the player opens beside it, as every card does */
  if(win){const t=$('#tf'),d=desk.getBoundingClientRect(),q=t.getBoundingClientRect(),[x,y]=beside(q.left-d.left+q.width/2,q.top-d.top+q.height/2,W0,158);fy.style.transform=open?`translate(${x-(q.left-d.left)}px,${y-(q.top-d.top)}px)`:'none'}
  $$('.face',fy).forEach(e=>{const on=!open&&e.dataset.f===f;e.classList.toggle('on',on);if(e.matches('button'))e.tabIndex=on?0:-1});$$('.player :is(button,input)',fy).forEach(b=>b.tabIndex=open?0:-1);
@@ -398,8 +411,13 @@ $$('.recb').forEach(b=>b.onclick=()=>set('rec',!S.rec));
 $('#which').onclick=e=>{const k=e.target.value;if(k){S.folds=S.folds.includes(k)?S.folds.filter(q=>q!==k):[...S.folds,k];S.fold='0';paint();$(`#which [value=${k}]`).focus()}};
 $('#pick').onclick=e=>{const k=e.target.value;if(k){S.w=S.w.includes(k)?S.w.filter(q=>q!==k):[k,...S.w];paint();$(`#pick [value=${k}]`).focus()}};
 $('#glass').onclick=()=>set('glass',S.glass==='1'?'0':'1');
-desk.addEventListener('click',e=>{const f=e.target.closest('.face');if(e.target.closest('.pp')){S.play=!S.play;paintFy();return}if(e.target.closest('.keys button'))songAt(0);if(f){open=true;S.card='';paintCard();paintFy();if(!e.detail)$('.player .pp',fy).focus({preventScroll:true});return}if(open&&!e.target.closest('.player')){open=false;paintFy()}/* the path is the one at the click: a card draws itself anew while it is told */
+desk.addEventListener('click',e=>{const f=e.target.closest('.face');if(e.target.closest('.pp')){S.play=!S.play;paintFy();return}if(e.target.closest('.keys button'))songAt(0);if(f){withSong=S.play||!wideFy();open=true;S.card='';paintCard();paintFy();if(!e.detail)$('.player .pp',fy).focus({preventScroll:true});return}if(open&&!e.target.closest('.fy .body')){open=false;paintFy()}/* the path is the one at the click: a card draws itself anew while it is told */
  if(S.card&&!e.composedPath().some(q=>q.id==='card'||q.id==='mini'||q.className==='bar'||q.dataset?.card))shutCard(false)});
+/* a mouse only has to point at it; it closes a moment after the pointer has left, not while the timeline is being dragged */
+let hovT=0,hov=false;
+fy.addEventListener('pointerenter',e=>{if(e.pointerType==='touch')return;clearTimeout(hovT);if(open||say||locked||!wideFy()||e.buttons)return;hovT=setTimeout(()=>{withSong=S.play;open=hov=true;S.card='';paintCard();paintFy()},140)});
+const hovOut=()=>{clearTimeout(hovT);if(open&&hov)hovT=setTimeout(()=>{if(fy.matches(':hover'))return;hov=false;if(open)shutFy()},380)};
+fy.addEventListener('pointerleave',e=>{if(!e.buttons)hovOut();else addEventListener('pointerup',hovOut,{once:true})});
 /* the lock screen: the rain, or the paper doors */
 const DOOR={rain:'#enter',shoji:'#unlock'};
 const behind=on=>{for(const e of desk.children)if(!e.matches('.shoji,.rain'))e.inert=on;if(!on)covered()};
