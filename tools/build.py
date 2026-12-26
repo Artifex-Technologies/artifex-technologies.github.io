@@ -275,25 +275,38 @@ def versioned(html):
     return ASSET_LINK.sub(lambda m: f'{m.group(1)}="{asset(m.group(2))}"', html)
 
 
-def top(title, line, head, extra_head=()):
-    """A page's opening, up to and including <main>; extra_head goes at the end of <head>."""
+def social(path, title, line):
+    """The page's address, and what a link to it looks like when it is shared: with the share.png in the page's own folder,
+    or else the landing page's."""
+    host = "https://" + (ROOT / "CNAME").read_text().strip()
+    picture = f"{path}/share.png" if (ROOT / path / "share.png").exists() else "img/share.png"
+    w, h = png_size(ROOT / picture)
+    return [f'<link rel="canonical" href="{host}/{path}/">'] + [
+        f'<meta property="og:{k}" content="{esc(str(v))}">' for k, v in (
+            ("type", "website"), ("site_name", "Artifex Technologies"), ("title", title), ("description", line),
+            ("url", f"{host}/{path}/"), ("image", host + asset(picture)), ("image:width", w), ("image:height", h))] + [
+        '<meta name="twitter:card" content="summary_large_image">']
+
+
+def top(path, title, line, head, extra_head=()):
+    """The opening of the page in the folder `path`, up to and including <main>; extra_head goes at the end of <head>."""
     return ['<!DOCTYPE html>', '<html lang="en">', '<head>', '<meta charset="utf-8">',
             '<meta name="viewport" content="width=device-width,initial-scale=1">',
-            f'<title>{title} · Artifex Technologies</title>',
+            f'<title>{esc(title)} · Artifex Technologies</title>',
             f'<meta name="description" content="{esc(line)}">',
             '<meta name="theme-color" content="#000000">',
             '<link rel="preload" href="/fonts/AtkinsonHyperlegible-Regular.woff2" as="font" type="font/woff2" crossorigin>',
             f'<link rel="stylesheet" href="{asset("style.css")}">',
             '<link rel="icon" type="image/png" href="/img/favicon.png">',
             '<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">',
-            *extra_head, '</head>', '<body>', head, '<main class="wrap project">']
+            *social(path, title, line), *extra_head, '</head>', '<body>', head, '<main class="wrap project">']
 
 
 def page(p, head, foot):
     name = esc(p["name"])
     sections = p.get("section", [])
     script = [f'<script src="{asset("viewer.js")}" defer></script>'] if sections else []
-    out = top(name, p["line"], head, script) + ['<section class="phead">']
+    out = top(f'projects/{p["slug"]}', p["name"], p["line"], head, script) + ['<section class="phead">']
     if p.get("icon"):
         out.append(f'<img class="pico" src="img/{icon_name(p)}" width="96" height="96" alt="{name} icon">')
     # no line under the title: it said what the description below it says (`line` is the page's description for search
@@ -393,7 +406,7 @@ def applications(apps, projects, head, foot):
              ("agora", "Agora (App Store)", apps.get("agora_text", ""), [agora_card(a, by_slug) for a in agora])]
     lists = [l for l in lists if l[3]]
     tabs = len(lists) > 1
-    out = top("Applications", apps["line"], head)
+    out = top("applications", "Applications", apps["line"], head)
     out.append('<section class="phead"><div><h1>Applications</h1></div></section>')
     out.append('<div class="apps">')
     if tabs:
@@ -445,20 +458,13 @@ def cards(index_html, projects):
     return new
 
 
-def extras(slug, title, line):
+def extras(slug):
     """What a hand-written page brings along in its own folder, for its <head>."""
     out = []
     if (ROOT / slug / f"{slug}.css").exists():
         out.append(f'<link rel="stylesheet" href="{asset(f"{slug}/{slug}.css")}">')
     if (ROOT / slug / f"{slug}.js").exists():
         out.append(f'<script src="{asset(f"{slug}/{slug}.js")}" defer></script>')
-    if (ROOT / slug / "share.png").exists():
-        host = "https://" + (ROOT / "CNAME").read_text().strip()
-        w, h = png_size(ROOT / slug / "share.png")
-        out += [f'<meta property="og:{k}" content="{esc(str(v))}">' for k, v in (
-            ("type", "website"), ("site_name", "Artifex Technologies"), ("title", title), ("description", line),
-            ("url", f"{host}/{slug}/"), ("image", host + asset(f"{slug}/share.png")), ("image:width", w), ("image:height", h))]
-        out.append('<meta name="twitter:card" content="summary_large_image">')
     return out
 
 
@@ -471,7 +477,7 @@ def plain_pages(head, foot):
         if not re.fullmatch(r"[a-z0-9-]+", slug):
             sys.exit(f"{f.name}: page names are lowercase letters, digits and dashes")
         title, line, body = f.read_text().split("\n", 2)
-        out = top(esc(title), line, head, extras(slug, title, line))
+        out = top(slug, title, line, head, extras(slug))
         out.append(f'<section class="phead"><div><h1>{esc(title)}</h1></div></section>')
         out += [body.strip(), '</main>', foot, '</body>', '</html>', '']
         (ROOT / slug).mkdir(exist_ok=True)
