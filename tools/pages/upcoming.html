@@ -184,6 +184,8 @@ The new look coming to Labyrinth OS and its desktop, Yggdrasil. Try it out in yo
 <div class="panel" id="p-door" role="tabpanel" aria-labelledby="t-door" hidden>
  <div class="seg" data-set="door" role="group" aria-label="Lock screen"><button class="b" type="button" value="rain">Digital rain</button><button class="b" type="button" value="shoji">Paper doors</button></div>
  <button class="b go" type="button" id="lock">Lock the screen</button>
+ <div class="seg" id="savers" role="group" aria-label="Screensaver"><span>Screensaver</span><button class="b" type="button" value="rain">Digital rain</button><button class="b" type="button" value="shore">Shore</button><button class="b" type="button" value="moon">Moon in the rain</button><button class="b" type="button" value="aurora">Northern lights</button></div>
+ <p class="tell">A click or a key ends the screensaver.</p>
 </div>
 <div class="panel" id="p-look" role="tabpanel" aria-labelledby="t-look" hidden>
  <div class="seg" data-set="scene" id="scenes" role="group" aria-label="Wallpaper"></div>
@@ -192,6 +194,7 @@ The new look coming to Labyrinth OS and its desktop, Yggdrasil. Try it out in yo
 
 <div class="bleed"><div id="desk" role="group" aria-label="Mock-up of the desktop">
  <img id="wall" alt="">
+ <canvas id="live" aria-hidden="true" hidden></canvas>
  <div class="wg" id="wg"></div>
  <div class="tiles" aria-hidden="true">
   <div><pre>~ $ uptime -p
@@ -244,6 +247,7 @@ Documents  Music  Pictures
  <div class="pane" id="card" role="dialog" tabindex="-1" hidden></div>
  <div class="pane" id="mini" role="menu" hidden></div><div id="ghost" aria-hidden="true" hidden></div><p class="vh" id="told" role="status"></p>
  <div id="drop" hidden></div><div id="dim"></div><div id="warm"></div>
+ <div class="saver" id="saver" aria-hidden="true"><canvas></canvas></div>
  <div class="rain" id="rain"><canvas></canvas><img class="mark" src="/upcoming/img/labyrinth.webp" width="340" height="340" alt="" decoding="async"><button class="say" id="enter" tabindex="-1" aria-label="Unlock the screen"><span><b class="clock"></b><em class="day" style="font-style:normal"></em><br><u>Unlock</u></span></button></div>
  <div class="shoji" id="shoji"><div class="leaf"></div><div class="leaf r"></div><div class="ranma" id="ranma"></div><button class="say" id="unlock" tabindex="-1" aria-label="Open the screens"><span><b class="clock"></b><em class="day" style="font-style:normal"></em><br><u>Open</u></span></button></div>
 </div></div>
@@ -262,7 +266,7 @@ Documents  Music  Pictures
 <div><h3>Widgets</h3><p>The same widgets in both styles, with or without tiling. They are part of the wallpaper: windows always go above them. One shortcut moves the windows aside and brings them back. There are three sizes, borrowed from the tatami mat: half a mat, one mat and two. The widgets shown here are examples; the final set can differ.</p></div>
 <div><h3>Appearance</h3><p>Light or dark and the accent color can follow the wallpaper, or you pick them yourself. The top bar, dock, taskbar, cards and widgets always change together. Light, dark and accent colors are already in Labyrinth OS; matching the wallpaper is new.</p></div>
 <div><h3>Glass</h3><p>The top bar, dock, taskbar and widgets get frosted glass made from the wallpaper. It is blurred once, when the wallpaper changes, so it takes next to no work after that. The tint follows the wallpaper, so text stays readable on a bright one. A slider sets how much shows through. With high contrast on, or on weak graphics, backgrounds stay plain.</p></div>
-<div><h3>Wallpaper and lock screen</h3><p>A wallpaper can follow the day, from sunrise to night, or stay at the time of day you pick. The lock screen can show the digital rain that Labyrinth OS starts with today, or a pair of shoji, sliding paper screens in a wooden lattice. The band above the shoji is asanoha, a hemp-leaf pattern from Japanese woodwork; it also runs along the top of this section. Each of these is a choice in Settings.</p></div>
+<div><h3>Wallpaper and lock screen</h3><p>A wallpaper can follow the day, from sunrise to night, or stay at the time of day you pick. The lock screen can show the digital rain that Labyrinth OS starts with today, or a pair of shoji, sliding paper screens in a wooden lattice. The band above the shoji is asanoha, a hemp-leaf pattern from Japanese woodwork; it also runs along the top of this section. Three scenes are made only of characters and never repeat: waves on a shore, a full moon in the rain, and northern lights. They can be the wallpaper or the screensaver. Each of these is a choice in Settings.</p></div>
 </div></div></section>
 <section class="order"><h2>Build order</h2><ol>
 <li><b>Groundwork</b><span>Fixes to the current desktop: icons that don't fit no longer slip under the notch, a new wallpaper no longer freezes the desktop for a moment, and Fylgja gets what's playing straight from the music player.</span></li>

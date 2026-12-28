@@ -463,8 +463,9 @@ def extras(slug):
     out = []
     if (ROOT / slug / f"{slug}.css").exists():
         out.append(f'<link rel="stylesheet" href="{asset(f"{slug}/{slug}.css")}">')
-    if (ROOT / slug / f"{slug}.js").exists():
-        out.append(f'<script src="{asset(f"{slug}/{slug}.js")}" defer></script>')
+    # (the page's own script comes last: it may use the others)
+    for js in sorted((ROOT / slug).glob("*.js"), key=lambda p: (p.stem == slug, p.name)):
+        out.append(f'<script src="{asset(f"{slug}/{js.name}")}" defer></script>')
     return out
 
 

@@ -7,6 +7,15 @@ let S={layout:'mac',menu:'start',tab:{mac:'dock',win:'task'},tile:'0',edge:'bott
  lay:'even',skin:'full',ajar:'',recent:'1',short:['net','files','gear'],all:false,box:null,form:'small',kind:'All',page:0,pins:[0,1,10,3,{name:'Media',apps:[16,15,4,17]},5,6,14,11,2,7,8,12,18,25],
  folds:['wifi','shield','game','weather','sound','batt'],w:['clock','weather','sun','next','batt','media','month','system']};
 const PICS=JSON.parse($('#pics').textContent);
+/* the wallpapers that move, made of characters (scenes.js); the small picture is for the buttons and for what lies behind frosted glass */
+const LIVE={shore:{town:'Shore',tint:'#141d1f',acc:'#ecdcb8',strong:'#c9ad78',img:'/upcoming/img/shore.webp'},moon:{town:'Moon in the rain',tint:'#13151b',acc:'#e3e9f6',strong:'#a9b9d6',img:'/upcoming/img/moon.webp'},aurora:{town:'Northern lights',tint:'#0b1a22',acc:'#b0f3d6',strong:'#43cf97',img:'/upcoming/img/aurora.webp'}},WALLS={...PICS,...LIVE};
+let live=null,saver=null;
+const FROM={shore:200,moon:430,aurora:200},moving=()=>seen&&!still.matches&&!document.hidden;
+function paintLive(anew){const c=$('#live'),k=LIVE[S.scene]?S.scene:'';if(k===(c.dataset.id||'')&&!anew)return;live?.stop();live=null;c.dataset.id=k;c.hidden=!k;if(k)live=Scenes.show(c,k,()=>moving()&&!saver&&!locked,7,FROM[k])}
+/* the screensaver covers the desktop until a click or a key */
+function save(k){wakeUp();clearTimeout(start);const b=$('#saver'),rain=k==='rain',s=rain?pour():Scenes.show($('canvas',b),k,moving,11,FROM[k]);b.classList.add('on');
+ saver={wake(){s?s.wake():pour()},stop(){s?.stop();b.classList.remove('on');if(rain)$('#rain').classList.remove('on')},end(e){if(e.type==='keydown'){e.preventDefault();e.stopPropagation()}wakeUp()}};for(const e of['pointerdown','keydown'])addEventListener(e,saver.end,true)}
+function wakeUp(){if(!saver)return;for(const e of['pointerdown','keydown'])removeEventListener(e,saver.end,true);saver.stop();saver=null;live?.wake()}
 const root=document.documentElement,bar=()=>root.style.setProperty('--sb',innerWidth-root.clientWidth+'px');root.classList.add('js');bar();addEventListener('resize',bar);
 const desk=$('#desk'),use=(n,c='i')=>`<svg class="${c}"><use href="#${n}"/></svg>`;
 
@@ -35,14 +44,14 @@ const url=s=>`data:image/svg+xml,${encodeURIComponent(s)}`;
 const hexes=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),clear=(h,on,q)=>{const g=lum(on),to=g>.18?0:255,c=hexes(h);for(let i=0;;i+=5){const m='#'+c.map(v=>Math.round(v+(to-v)*i/100).toString(16).padStart(2,'0')).join(''),l=lum(m);if(i>=100||(Math.max(l,g)+.05)/(Math.min(l,g)+.05)>=q)return m}};
 const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};
 /* the picture on the desktop: every pixel of it as a square, the subject in sight, the colours of the panels out of it */
-function paintWall(){const p=PICS[S.scene],w=$('#wall'),src=p?p.img:url(purple);const c=p||{tint:'#120a22',acc:'#cbb4ff',strong:'#a583ff'},own=lum(c.tint)>.4;
+function paintWall(){const p=WALLS[S.scene],w=$('#wall'),src=p?p.img:url(purple);const c=p||{tint:'#120a22',acc:'#cbb4ff',strong:'#a583ff'},own=lum(c.tint)>.4;
  if(w.dataset.id!==S.scene){w.dataset.id=S.scene;w.src=src;}
  /* taskbar, cards, dock, top bar and widgets are light or dark together: as the wallpaper is, or as picked */
  S.on.dark=S.look==='auto'?!own:S.look==='dark';
  const light=!S.on.dark,look=S.scene+light+S.accent,ground=light?'#f1eff6':'#141726',mine=S.accent!=='auto',strong=clear(mine?S.accent:c.strong,ground,3);paper=c.strong;desk.dataset.dark=light?0:1;
  if(w.dataset.look!==look){w.dataset.look=look;const set=(k,v)=>desk.style.setProperty(k,v),mix=(a,n,b)=>`color-mix(in srgb,${a} ${n}%,${b})`,tint=own===light?c.tint:light?mix(c.tint,14,'#eceaf2'):mix(c.strong,10,'#141726');
   set('--tint',mix(tint,own!==light?92:light?70:74,'transparent'));set('--solid',tint);set('--sheet',light?mix(tint,55,'#fbfafd'):own?tint:mix(tint,78,'#05060c'));set('--acc',mine?clear(S.accent,ground,8):own===light?c.acc:light?mix(c.strong,25,'#1d1a2b'):mix(c.strong,45,'#fff'));set('--strong',strong);set('--onstrong',lum(strong)>.2?'#15102a':'#fff');set('--fg',light?'#17233f':'#fff');set('--rim',light?'rgba(255,255,255,.75)':'rgba(255,255,255,.16)');$('#shoji').style.setProperty('--fg','#241812');letters(clear(mine?S.accent:c.strong,'#05030a',2))}
- if(!p){w.style.left=0;return}
+ desk.dataset.live=LIVE[S.scene]?1:0;paintLive();if(!PICS[S.scene]){w.style.left=0;return}
  const k=desk.clientHeight/360,v=desk.clientWidth/k,x=Math.max(0,Math.min(860-v,v<=330?p.xp+(240-v)/2:p.x9+320-v/2));w.style.left=(v>=860?(desk.clientWidth-860*k)/2:-x*k)+'px'}
 
 /* ---------- the pictures above ---------- */
@@ -51,7 +60,7 @@ function paintPic(jump){const p=PICS[S.pic],roll=$('#roll'),w=roll.clientWidth,k
  b.width=860*k;b.height=360*k;$('#ptitle').textContent=p.town;const why=p.why;$('#pwhy').textContent=why;$('#pwhy').hidden=!why;$('#pline').textContent=p.line;$('#pnote').textContent=p.note;
  if(jump)roll.scrollTo({left:(w<900?(p.xp+120)*k:430*k)-w/2,behavior:'instant'});
  $$('#picks a').forEach(q=>q.dataset.id===S.pic?q.setAttribute('aria-current','true'):q.removeAttribute('aria-current'))}
-$('#scenes').innerHTML=Object.entries(PICS).map(([k,p])=>`<button class="b" value="${k}">${p.town}</button>`).join('')+'<button class="b" value="purple">Current wallpaper</button>';
+$('#scenes').innerHTML=Object.entries(PICS).map(([k,p])=>`<button class="b" value="${k}">${p.town}</button>`).join('')+'<button class="b" value="purple">Current wallpaper</button><span>Moving, made of characters</span>'+Object.entries(LIVE).map(([k,p])=>`<button class="b" value="${k}">${p.town}</button>`).join('');
 $('#picks').onclick=e=>{const b=e.target.closest('a');if(!b||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();S.pic=S.scene=b.dataset.id;paint();$('#roll').scrollIntoView({block:'nearest',behavior:still.matches?'instant':'smooth'})};
 
 /* asanoha: a grid of equal triangles, each joined from its middle to its corners */
@@ -179,7 +188,7 @@ const VIEWS={stats:[330,218,()=>`<ul class="meters">${METERS.map(m=>`<li><span>$
  grid:[330,178,()=>`<div class="six">${GRID.map(g=>`<button type="button" data-fy="${g[0]}">${g[2]}<span>${g[1]}</span></button>`).join('')}</div>`],
  controls:[330,178,()=>`<div class="six">${Object.entries(TILES).map(([k,[n,i]])=>`<button type="button" data-fy="on-${k}" aria-pressed="${S.on[k]}">${use(i)}<span>${n}</span></button>`).join('')}</div>`],
  news:[330,()=>56+46*Math.max(1,S.notes.length),()=>`<p class="ft"><b>Notifications</b></p><ul class="fnews">${S.notes.map(i=>`<li><span>${NOTES[i][0]}</span><b>${NOTES[i][1]}</b></li>`).join('')||'<li><span>No new notifications</span></li>'}</ul>`],
- walls:[330,()=>24+Math.ceil(Object.keys(PICS).length/4)*50,()=>`<div class="fwalls">${Object.entries(PICS).map(([k,p])=>`<button type="button" data-fy="wall-${k}" aria-pressed="${S.scene===k}" aria-label="${p.town}" title="${p.town}"><img src="${p.img}" alt="" loading="lazy"></button>`).join('')}</div>`],
+ walls:[330,()=>24+Math.ceil(Object.keys(WALLS).length/4)*50,()=>`<div class="fwalls">${Object.entries(WALLS).map(([k,p])=>`<button type="button" data-fy="wall-${k}" aria-pressed="${S.scene===k}" aria-label="${p.town}" title="${p.town}"><img src="${p.img}" alt="" loading="lazy"></button>`).join('')}</div>`],
  off:[330,104,()=>`<div class="six">${[['lock','Lock'],['again','Restart']].map(([k,n])=>`<button type="button" data-fy="${k}">${I[k]}<span>${n}</span></button>`).join('')}</div>`]};
 $('#views').innerHTML=SWITCH.map(([k,n,i])=>`<button type="button" data-fy="${k}" aria-label="${n}" title="${n}">${i}</button>`).join('');
 const size0=v=>typeof v==='function'?v():v;
@@ -235,10 +244,10 @@ function change(d){nth=(nth+d+SONGS.length)%SONGS.length;const q=SONG();$('#cove
 song.oninput=()=>songAt(+song.value);songAt(songT);
 setInterval(()=>{if(S.play&&seen&&!document.hidden)songT+1<song.max?songAt(songT+1):change(1)},1000);
 function frame(){clockT+=.05;$$('canvas.viz').forEach(c=>c.offsetParent&&bars(c,clockT))}
-if('IntersectionObserver'in window)new IntersectionObserver(e=>{seen=e.at(-1).isIntersecting;run();if(seen&&!still.matches&&locked==='rain')pour()}).observe(desk);
+if('IntersectionObserver'in window)new IntersectionObserver(e=>{seen=e.at(-1).isIntersecting;run();live?.wake();saver?.wake();if(seen&&!still.matches&&locked==='rain')pour()}).observe(desk);
 function run(){clearInterval(loop);loop=0;if(!seen)return;if(S.play&&!still.matches&&!document.hidden)loop=setInterval(frame,50);else for(let i=0;i<(S.play?14:26);i++)frame()}
-document.addEventListener('visibilitychange',run);/* everything moves from the start; the Animations switch turns it off */
-const calm=on=>{still.matches=on;document.documentElement.classList.toggle('still',on);$('#move').setAttribute('aria-checked',!on);run();place()};
+document.addEventListener('visibilitychange',()=>{run();live?.wake();saver?.wake()});/* everything moves from the start; the Animations switch turns it off */
+const calm=on=>{still.matches=on;document.documentElement.classList.toggle('still',on);live?.wake();$('#move').setAttribute('aria-checked',!on);run();place()};
 $('#move').onclick=()=>calm(!still.matches);
 const hush=()=>{S.dnd=!S.dnd;if(!S.dnd)S.left=0;tell('dnd')};
 function tell(k){say=k;open=false;view='home';paintFy();clearTimeout(sayT);sayT=setTimeout(()=>{say='';paintFy()},3400)}
@@ -476,12 +485,12 @@ fy.addEventListener('pointerleave',e=>{if(!e.buttons)hovOut();else addEventListe
 /* the lock screen: the rain, or the paper doors */
 const DOOR={rain:'#enter',shoji:'#unlock'};
 const behind=on=>{for(const e of desk.children)if(!e.matches('.shoji,.rain'))e.inert=on;if(!on)covered()};
- const shut=on=>{if(locked){const b=$(DOOR[locked]),had=b===document.activeElement;$('#'+locked).classList.remove('shut','on');b.tabIndex=-1;locked='';behind(false);if(had&&!on)($('#lock').offsetParent?$('#lock'):$('.tabs [aria-selected=true]')).focus({preventScroll:true})}if(!on)return;
+ const shut=on=>{if(locked){const b=$(DOOR[locked]),had=b===document.activeElement;$('#'+locked).classList.remove('shut','on');b.tabIndex=-1;locked='';live?.wake();behind(false);if(had&&!on)($('#lock').offsetParent?$('#lock'):$('.tabs [aria-selected=true]')).focus({preventScroll:true})}if(!on)return;
  const b=$(DOOR[S.door]);clearTimeout(start);$('#rain').classList.remove('on');locked=S.door;$('#'+locked).classList.add('shut');if(locked==='rain')pour();b.tabIndex=0;S.card='';open=false;paintCard();paintFy();behind(true);setTimeout(()=>locked&&b.focus({preventScroll:true}),locked==='rain'?300:900)};
-$('#lock').onclick=()=>shut(true);$('#unlock').onclick=()=>shut(false);
+$('#lock').onclick=()=>shut(true);$('#savers').onclick=e=>{const b=e.target.closest('button');if(b){desk.scrollIntoView({block:'nearest',behavior:still.matches?'instant':'smooth'});save(b.value)}};$('#unlock').onclick=()=>shut(false);
 /* behind the rain the logo stands for a moment, then the desktop is there */
 $('#enter').onclick=()=>{shut(false);const r=$('#rain');r.classList.add('on');start=setTimeout(()=>r.classList.remove('on'),1500)};
-let wide=desk.clientWidth<=680;new ResizeObserver(()=>{shutMini();const n=desk.clientWidth<=680;paintWall();paintPic(1);if(locked==='rain')pour();if(n!==wide){wide=n;paint()}else{place();fit();paintFy();S.card==='drawer'?paintCard():hang();ends()}}).observe(desk);document.fonts?.ready.then(()=>{paintFy();hang()});
+let wide=desk.clientWidth<=680;new ResizeObserver(()=>{shutMini();const n=desk.clientWidth<=680;paintWall();paintLive(1);wakeUp();paintPic(1);if(locked==='rain')pour();if(n!==wide){wide=n;paint()}else{place();fit();paintFy();S.card==='drawer'?paintCard():hang();ends()}}).observe(desk);document.fonts?.ready.then(()=>{paintFy();hang()});
 function boot(){const r=$('#rain'),end=()=>{clearTimeout(start);if(!locked)r.classList.remove('on')};pour();start=setTimeout(end,2100);for(const k of['pointerdown','keydown'])addEventListener(k,end,{once:true})}
 /* the desktop starts as it does today: the rain falls until it is ready, once, when it comes into sight; a click or a key ends it sooner */
 if(!still.matches&&'IntersectionObserver'in window&&desk.getBoundingClientRect().top>innerHeight*.7){const r=$('#rain');r.classList.add('on');
