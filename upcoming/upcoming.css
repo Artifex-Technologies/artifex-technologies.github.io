@@ -119,7 +119,7 @@ button.pill::after{content:"";position:absolute;inset:-9px -4px}#menub[aria-expa
 [data-fy=notch] .fy::before,[data-fy=notch] .fy::after{content:"";width:9px;height:9px;flex:none;background:radial-gradient(circle at 0 100%,transparent 8.5px,#000 9px);margin-right:-1px}
 [data-fy=notch] .fy::after{background:radial-gradient(circle at 100% 100%,transparent 8.5px,#000 9px);margin:0 0 0 -1px;order:1}
 [data-fy=notch] .fy.more:not(.open) .body{border-bottom-right-radius:0}[data-fy=notch] .fy.open .second{display:none}
-.fy.open .body{height:158px!important;border-radius:28px}
+.fy.open .body{border-radius:28px}
 [data-fy=notch] .fy.open .body{border-radius:0 0 28px 28px}
 .fy .face{position:absolute;inset:0;width:100%;display:flex;align-items:center;gap:9px;padding:0 9px 0 6px;font-weight:600;font-size:13.5px;text-align:left;opacity:0;visibility:hidden;transition:opacity .18s,visibility .18s;pointer-events:none}
 .fy .face.on{opacity:1;visibility:visible;transition:opacity .18s;pointer-events:auto}
@@ -142,11 +142,25 @@ canvas{display:block;flex:none}
 .time input::-webkit-slider-thumb{appearance:none;width:12px;height:12px;margin-top:-3px;background:none}
 .time input::-moz-range-thumb{width:12px;height:12px;border:0;background:none}
 .fy .player .keys{gap:22px;margin-top:2px}.fy .player .keys button{width:52px;height:42px}.fy .player .keys svg{width:29px;height:29px}.fy .player .keys .pp svg{width:36px;height:36px}
+/* the other views of the open Fylgja, and the switch between them: a small island of its own below the island, the last line inside the notch and in the taskbar */
+.fy.open .body{height:var(--bh,158px)!important}.fy.viewed :is(.player,.agenda){display:none}
+.fyview{position:absolute;left:0;top:0;width:var(--ow);height:var(--oh2);padding:14px 16px;font-size:13px;line-height:1.3;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}.fy.open.viewed .fyview{opacity:1;visibility:visible}
+.fyview :is(p,ul){margin:0;padding:0;list-style:none}.fyview button{color:inherit}
+.views{position:absolute;top:calc(var(--bh) + 9px);left:50%;transform:translateX(-50%);display:flex;gap:2px;padding:3px;border-radius:21px;background:#000;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+.fy.open .views{opacity:1;visibility:visible}.fy.inside .views{top:calc(var(--bh) - 45px);background:none}.tf .fy .views{left:calc(var(--ow)/2)}
+.views button{width:42px;height:36px;border-radius:18px;display:grid;place-items:center;color:#a5a5ae}.views button:hover{color:#fff}.views button[aria-pressed=true]{background:#2b2b32;color:#fff}.views .i{width:19px;height:19px}
+.fy .fb{color:#fff;min-height:30px;padding:0 12px;border-radius:15px;background:#2b2b32;font-weight:600;font-size:12.5px;white-space:nowrap}.fb:hover{background:#3a3a43}
+.meters li{display:grid;grid-template-columns:96px 1fr 62px;gap:10px;align-items:center;height:28px}.meters i{height:5px;border-radius:3px;background:#2b2b32;overflow:hidden}.meters i b{display:block;height:100%;border-radius:3px;background:var(--strong);transition:width .8s}.meters em{font-style:normal;text-align:right;color:#c9c9d2;font-variant-numeric:tabular-nums}
+.busy,.ft{display:flex;align-items:center;gap:10px}.busy{border-top:1px solid #26262c;margin-top:8px!important;padding-top:10px!important;color:#a5a5ae}.busy>span,.ft>span{flex:1}.busy b{color:#fff;font-weight:600}.ft>span{color:#a5a5ae;text-align:right}.ft{min-height:30px;margin-bottom:6px!important}
+.clips button{display:flex;align-items:center;gap:10px;width:100%;height:32px;border-radius:9px;padding:0 8px;text-align:left}.clips button:hover{background:#2b2b32}.clips span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.clips .i{width:18px;height:18px;margin:0 5px;color:#a5a5ae;flex:none}.clips img{width:28px;height:20px;border-radius:4px;object-fit:cover;flex:none}
+.droph{border:1px dashed #4a4a54;border-radius:11px;padding:7px 10px!important;margin-top:8px!important;color:#a5a5ae;font-size:12px}
+.six{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.six button{height:71px;border-radius:15px;background:#1b1b20;display:grid;justify-items:center;align-content:center;gap:6px;font-size:12.5px}.six button:hover{background:#2b2b32}.six button[aria-pressed=true]{background:var(--strong);color:var(--onstrong)}.six .i{width:22px;height:22px}
+.fnews li{height:46px;border-top:1px solid #26262c;display:grid;align-content:center}.fnews span{color:#a5a5ae;font-size:12px}
+.fwalls{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.fwalls button{height:42px;border-radius:9px;overflow:hidden}.fwalls img{width:100%;height:100%;object-fit:cover}.fwalls [aria-pressed=true]{outline:2px solid #fff;outline-offset:1px}
 /* pointed at, there is room for the day beside the player: events beside the island's, and in the notch the week with the newest notifications,
    or a large date over the events when there are none */
-.agenda{position:absolute;top:0;bottom:0;right:0;width:var(--aw,250px);padding:14px 20px 0 16px;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s;font-size:13px;line-height:1.3}
+.agenda{position:absolute;top:0;height:var(--oh,158px);right:0;width:var(--aw,250px);padding:14px 20px 0 16px;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s;font-size:13px;line-height:1.3}
 .fy.wide.open .agenda{opacity:1;visibility:visible}
-.fy.wide.open .body{height:var(--oh,158px)!important}
 .fy.wide.nosong .player{display:none}
 .agenda p,.agenda ul{margin:0;padding:0;list-style:none}
 .agenda .dated{text-align:right;font-weight:700;font-size:12.5px;margin-bottom:7px}.agenda .dated i{font-style:normal;color:#ff5a52}.agenda .dated small{font-size:inherit;color:#ff5a52;opacity:.55}

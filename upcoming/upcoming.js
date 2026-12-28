@@ -168,6 +168,32 @@ function agenda(){const d=new Date(),h=d.getHours(),at=(a,m)=>`${two((h+a)%24)}:
  if(notch)return['stack',220,192,`<p class="dated"><i>${DAY}</i><b>${d.getDate()}</b></p><ul>${list}</ul>`];
  const u=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));u.setUTCDate(u.getUTCDate()+4-(u.getUTCDay()||7));const wk=Math.ceil(((u-Date.UTC(u.getUTCFullYear(),0,1))/864e5+1)/7);
  return['isle',236,158,`<p class="dated"><i>${DAY}</i> ${d.getDate()} <small>W${wk}</small></p><ul>${list}</ul>`]}
+/* Fylgja's views. The switch for them is there only while it is open: below the island, and inside the notch. Home is the player with the day; each other view has
+   its width, its height and what is in it. The numbers in Stats are made up, and go up and down a little */
+const line=d=>`<svg class="i" viewBox="0 0 24 24">${d}</svg>`,I={home:line('<path d="M4 11.5 12 5l8 6.500V19a1 1 0 0 1-1 1h-4.500v-5.500h-5V20H5a1 1 0 0 1-1-1Z"/>'),tray:line('<path d="M4 14.500 6.500 6h11L20 14.500V18a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 18ZM4 14.500h4.500l1 2.500h5l1-2.500H20"/>'),text:line('<path d="M5 7h14M5 12h14M5 17h8"/>'),link:line('<path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/>'),lock:line('<rect x="5.500" y="11" width="13" height="9" rx="2"/><path d="M8.500 11V8a3.500 3.500 0 0 1 7 0v3"/>'),again:line('<path d="M19 12a7 7 0 1 1-2.200-5.100M19 4v4h-4"/>')};
+const SWITCH=[['home','Home',I.home],['stats','Stats',use('chart')],['tray','Tray',I.tray],['grid','All sections',use('apps9')]],GRID=[['controls','Controls',use('gear')],['home','Today',use('days')],['stats','Stats',use('chart')],['news','Notifications',use('bell')],['walls','Wallpaper',use('photo')],['off','Power',use('power')]];
+const METERS=[['Processor',12,9,'%'],['Graphics card',7,6,'%'],['Memory',38,1,'%'],['Disk',4,4,'%'],['Network',9,8,'']],TASK=apps.findIndex(a=>a[0]==='Task Manager');
+let view='home',clip=[['text','Meet at the river gate at six'],['pic','A picture from Kurama'],['link','artifextech.sh/upcoming'],['text','Tea, rice, two lemons'],['link','artifextech.sh/labyrinth']],allClips=false,copied=false;
+const VIEWS={stats:[330,218,()=>`<ul class="meters">${METERS.map(m=>`<li><span>${m[0]}</span><i><b></b></i><em></em></li>`).join('')}</ul><p class="busy"><span>Busiest: <b>Vivaldi</b>, <b>Minos</b></span><button class="fb" type="button" data-fy="task">Task Manager</button></p>`],
+ tray:[330,()=>allClips?284:220,()=>`<p class="ft"><b>Clipboard</b><span role="status">${copied?'Copied':''}</span><button class="fb" type="button" data-fy="clips" title="Super+V" aria-expanded="${allClips}">${allClips?'Show less':'Show all'}</button></p><ul class="clips">${clip.slice(0,allClips?5:3).map((c,i)=>`<li><button type="button" data-fy="copy-${i}" title="Copy again">${c[0]==='pic'?`<img src="${PICS.kurama.img}" alt="">`:I[c[0]]}<span>${c[1]}</span></button></li>`).join('')}</ul><p class="droph">Files, pictures and links dropped here wait until you drag them out.</p>`],
+ grid:[330,178,()=>`<div class="six">${GRID.map(g=>`<button type="button" data-fy="${g[0]}">${g[2]}<span>${g[1]}</span></button>`).join('')}</div>`],
+ controls:[330,178,()=>`<div class="six">${Object.entries(TILES).map(([k,[n,i]])=>`<button type="button" data-fy="on-${k}" aria-pressed="${S.on[k]}">${use(i)}<span>${n}</span></button>`).join('')}</div>`],
+ news:[330,()=>56+46*Math.max(1,S.notes.length),()=>`<p class="ft"><b>Notifications</b></p><ul class="fnews">${S.notes.map(i=>`<li><span>${NOTES[i][0]}</span><b>${NOTES[i][1]}</b></li>`).join('')||'<li><span>No new notifications</span></li>'}</ul>`],
+ walls:[330,()=>24+Math.ceil(Object.keys(PICS).length/4)*50,()=>`<div class="fwalls">${Object.entries(PICS).map(([k,p])=>`<button type="button" data-fy="wall-${k}" aria-pressed="${S.scene===k}" aria-label="${p.town}" title="${p.town}"><img src="${p.img}" alt="" loading="lazy"></button>`).join('')}</div>`],
+ off:[330,104,()=>`<div class="six">${[['lock','Lock'],['again','Restart']].map(([k,n])=>`<button type="button" data-fy="${k}">${I[k]}<span>${n}</span></button>`).join('')}</div>`]};
+$('#views').innerHTML=SWITCH.map(([k,n,i])=>`<button type="button" data-fy="${k}" aria-label="${n}" title="${n}">${i}</button>`).join('');
+const size0=v=>typeof v==='function'?v():v;
+function meters(){if(!open||view!=='stats')return;$$('#fyview .meters li').forEach((e,i)=>{const[,at,by,u]=METERS[i],v=Math.max(1,Math.round(at+by*Math.sin(clockT*.7+i*2.1)*Math.sin(clockT*.23+i)));$('b',e).style.width=v+'%';$('em',e).textContent=u?v+u:(v/3).toFixed(1)+' MB/s'})}
+/* a view inside the grid belongs to its button; the keyboard stays where it was, or goes to the view's first button */
+function look2(k){view=k;copied=false;if(k!=='tray')allClips=false;paintFy();if(!fy.contains(document.activeElement)||document.activeElement===document.body)$('#fyview button,#views button',fy)?.focus({preventScroll:true})}
+fy.addEventListener('click',e=>{const b=e.target.closest('button[data-fy]');if(!b)return;e.stopPropagation();const k=b.dataset.fy,key=!e.detail,again=()=>{paintFy();if(key)$(`#fyview [data-fy="${k}"]`)?.focus({preventScroll:true})};
+ if(k==='home'||VIEWS[k]){look2(k);if(key&&!b.isConnected)$(`#views [aria-pressed=true]`)?.focus({preventScroll:true});return}
+ if(k==='task'){const a=apps[TASK];begin(a);if(S.layout!=='mac')S.lit=TASK;shutFy();paint();if(S.layout==='mac')launch(mine.indexOf(a));return}
+ if(k==='clips'){allClips=!allClips;return again()}
+ if(k.startsWith('copy-')){clip.unshift(...clip.splice(+k.slice(5),1));copied=true;paintFy();if(key)$('#fyview [data-fy=copy-0]').focus({preventScroll:true});return}
+ if(k.startsWith('on-')){turn2(k.slice(3));paint();return again()}
+ if(k.startsWith('wall-')){S.scene=k.slice(5);paint();return again()}
+ shutFy();if(k==='lock')$('#lock').click();else boot()});
 function paintFy(){const win=S.layout==='win',v=side(),f=say||lasts(),narrow=desk.clientWidth<=680;let name=S.names==='1',w,h=36,tight=v;less=0;if(win&&!v)while(circles()&&place2(({rest:44,buds:36,moon:36}[f]||80)+circles())<0)less++;
  const by=beside2();for(const k in by)$('#'+k).hidden=!by[k];{const small=$$('.second',fy),shown=small.filter(e=>!e.hidden);small.forEach(e=>e.classList.toggle('last',e===shown.at(-1)));fy.classList.toggle('more',!!shown.length)}const bare=!win&&S.fy==='notch'&&f==='rest'&&S.idle==='blank'&&circles()>0;fy.classList.toggle('bare',bare);$('#dndword').textContent=S.dnd?'On':'Off';fy.dataset.idle=S.idle;$$('[data-hold]').forEach(b=>b.setAttribute('aria-pressed',S[b.dataset.hold]));$('#fyname').style.display=name&&!v?'':'none';
  if(win){if(fy.parentNode!==$('#tf'))$('#tf').append(fy);const more=circles(),full={rest:44,song:name?236:80,head:186,buds:36,dnd:186,moon:36,low:196}[f];
@@ -176,12 +202,13 @@ function paintFy(){const win=S.layout==='win',v=side(),f=say||lasts(),narrow=des
   const box=$('#tf').style;box.width=w+(v?0:more)+'px';box.height=h+(v?more:0)+'px';place2(0)}
  else{if(fy.parentNode!==desk)desk.insertBefore(fy,dock);fy.style.transform='';const full={rest:bare?10:S.fy==='notch'?circles()?46:92:52,song:name?352:78,head:178,buds:S.fy==='notch'?circles()?36:44:28,dnd:182,moon:S.fy==='notch'?circles()?36:44:28,low:196}[f];
   let r=room(f==='song'&&name?150:full);if(f==='song'&&name&&r<150){name=false;r=room(78)}w=f==='song'?(name?Math.min(full,r):78):full}
- let W0=Math.min(narrow?310:330,desk.clientWidth-(win&&v?thick()+16:16)),P=W0;const wide=open&&wideFy();fy.classList.toggle('wide',wide);
- if(wide){const[k,aw,oh,html]=agenda(),box=$('#agenda');withSong||=S.play;P=k==='stack'?230:P;W0=(withSong?P:0)+aw;fy.classList.toggle('stack',k==='stack');fy.classList.toggle('nosong',!withSong);fy.style.setProperty('--aw',aw+'px');fy.style.setProperty('--oh',oh+'px');if(box.innerHTML!==html)box.innerHTML=html}
- fy.style.setProperty('--pw',P+'px');fy.classList.toggle('open',open);fy.classList.toggle('tight',win&&tight);$('.body',fy).style.setProperty('--w',(open?W0:w)+'px');$('.body',fy).style.setProperty('--h',h+'px');$('#fyname').style.display=name&&!v?'':'none';$('.face[data-f=song]',fy).style.justifyContent=name?'':'space-between';
+ let W0=Math.min(narrow?310:330,desk.clientWidth-(win&&v?thick()+16:16)),P=W0;const home=view==='home',wide=open&&home&&wideFy(),inside=open&&(win||narrow||S.fy==='notch');let H=158;fy.classList.toggle('wide',wide);fy.classList.toggle('viewed',!home);fy.classList.toggle('inside',inside);
+ if(wide){const[k,aw,oh,html]=agenda(),box=$('#agenda');withSong||=S.play;P=k==='stack'?230:P;W0=(withSong?P:0)+aw;fy.classList.toggle('stack',k==='stack');fy.classList.toggle('nosong',!withSong);fy.style.setProperty('--aw',aw+'px');fy.style.setProperty('--oh',oh+'px');H=oh;if(box.innerHTML!==html)box.innerHTML=html}
+ {const box=$('#fyview'),v=VIEWS[view];if(open&&v){H=size0(v[1]);W0=Math.min(v[0],W0===P?W0:v[0]);const html=v[2]();if(box.dataset.is!==html){box.dataset.is=html;box.innerHTML=html}meters()}box.inert=!open||home;fy.style.setProperty('--oh2',H+'px');if(inside)H+=44;fy.style.setProperty('--bh',H+'px');$('#views').inert=!open;$$('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fy===(SWITCH.some(q=>q[0]===view)?view:'grid')))}
+ fy.style.setProperty('--ow',W0+'px');fy.style.setProperty('--pw',P+'px');fy.classList.toggle('open',open);fy.classList.toggle('tight',win&&tight);$('.body',fy).style.setProperty('--w',(open?W0:w)+'px');$('.body',fy).style.setProperty('--h',h+'px');$('#fyname').style.display=name&&!v?'':'none';$('.face[data-f=song]',fy).style.justifyContent=name?'':'space-between';
  /* in the taskbar the player opens beside it, as every card does */
- if(win){const t=$('#tf'),d=desk.getBoundingClientRect(),q=t.getBoundingClientRect(),[x,y]=beside(q.left-d.left+q.width/2,q.top-d.top+q.height/2,W0,158);fy.style.transform=open?`translate(${x-(q.left-d.left)}px,${y-(q.top-d.top)}px)`:'none'}
- $$('.face',fy).forEach(e=>{const on=!open&&e.dataset.f===f;e.classList.toggle('on',on);if(e.matches('button'))e.tabIndex=on?0:-1});$$('.player :is(button,input)',fy).forEach(b=>b.tabIndex=open?0:-1);
+ if(win){const t=$('#tf'),d=desk.getBoundingClientRect(),q=t.getBoundingClientRect(),[x,y]=beside(q.left-d.left+q.width/2,q.top-d.top+q.height/2,W0,H);fy.style.transform=open?`translate(${x-(q.left-d.left)}px,${y-(q.top-d.top)}px)`:'none'}
+ $$('.face',fy).forEach(e=>{const on=!open&&e.dataset.f===f;e.classList.toggle('on',on);if(e.matches('button'))e.tabIndex=on?0:-1});$$('.player :is(button,input)',fy).forEach(b=>b.tabIndex=open&&home?0:-1);
  $$('.pp use').forEach(u=>u.setAttribute('href',S.play?'#pause':'#play'));$$('.pp').forEach(b=>b.setAttribute('aria-label',S.play?'Pause':'Play'));$('#playb').textContent=S.play?'Pause the song':'Play a song';$('#timer').setAttribute('aria-pressed',S.timer);run()}
 /* the taskbar's apps: as many as fit beside the far end, in the middle or at the start; need = what Fylgja takes at least; gives the room that is left */
 function place2(need){const t=$('#task'),a=$('#apps'),e=$('#end'),tf=$('#tf'),v=side(),n=v?'offsetHeight':'offsetWidth',L=v?t.clientHeight:t.clientWidth,rest=e[n]-tf[n]+(need||tf[n]),list=$$('.a',a);
@@ -214,7 +241,7 @@ document.addEventListener('visibilitychange',run);/* everything moves from the s
 const calm=on=>{still.matches=on;document.documentElement.classList.toggle('still',on);$('#move').setAttribute('aria-checked',!on);run();place()};
 $('#move').onclick=()=>calm(!still.matches);
 const hush=()=>{S.dnd=!S.dnd;if(!S.dnd)S.left=0;tell('dnd')};
-function tell(k){say=k;open=false;paintFy();clearTimeout(sayT);sayT=setTimeout(()=>{say='';paintFy()},3400)}
+function tell(k){say=k;open=false;view='home';paintFy();clearTimeout(sayT);sayT=setTimeout(()=>{say='';paintFy()},3400)}
 
 /* ---------- what opens beside the taskbar ---------- */
 const NOTES=[['Agora','Updates are installed','Restart to finish.'],['Calendar','Tea with the carpenter','Today'],['Weather','Rain tonight','From 21:00. Take an umbrella.']];
@@ -298,13 +325,14 @@ const shutFy=()=>{const b=fy.contains(document.activeElement);open=false;paintFy
 const act={clear:()=>S.notes=[],dnd:()=>hush(),back:()=>S.mo--,fore:()=>S.mo++,less:()=>S.mins=Math.max(5,S.mins-5),more:()=>S.mins=Math.min(240,S.mins+5),mute:()=>S.mute=!S.mute,
  form:()=>{S.form=S.form==='full'?'small':'full';S.page=0},all:()=>S.all=!S.all,unbox:()=>S.box=null,
  focus:()=>{S.left=S.left?0:S.mins;S.dnd=!!S.left;until=Date.now()+S.left*6e4;if(S.left)tell('dnd')}};let until=0;
+function turn2(t){S.on[t]=!S.on[t];if(t==='dark')S.look=S.on.dark?'dark':'light';if(t==='plane')S.on.wifi=S.on.bt=!S.on.plane;else if((t==='wifi'||t==='bt')&&S.on[t])S.on.plane=false}
 $('#card').addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target.matches('.shade'))unbox();else if(S.card==='drawer'&&S.form==='full'&&!e.target.closest('input,.fo'))shutCard(true);return}const k=b.dataset.do,d=b.dataset;
  /* in macOS Style the app's icon in the dock hops, in Windows Style it gets the light in the taskbar */
  if(d.app){const a=apps[d.app],mac=S.layout==='mac';begin(a);if(!mac)S.lit=+d.app;shutCard(true);if(mac)launch(mine.indexOf(a));return}
  if(d.page)return turn(+d.page);if(k==='power')return pop(b,null,[['lock','Lock'],['again','Restart']]);if(k==='unbox')return unbox();
  if(d.bin){const k=d.bin,shut=S.ajar===k&&small();ajar(shut?'':k);const q=$(`#card [data-bin="${k}"]`);(e.detail||shut?q:small()?q.nextElementSibling:$('.side button'))?.focus({preventScroll:!small()});return}
  if(d.fo||d.kind){if(d.fo)S.box=list()[d.fo];else if(S.card==='start')S.box={kind:1,name:d.kind,apps:flat(S.order).filter(i=>apps[i][5]===d.kind)};else{S.kind=d.kind;S.find='';S.page=0;$('#card .field').scrollTop=0}paint();if(S.box)$('.fo .cells button').focus({preventScroll:true});return}
- if(!k)return;if(k.startsWith('on-')){const t=k.slice(3);S.on[t]=!S.on[t];if(t==='dark')S.look=S.on.dark?'dark':'light';if(t==='plane')S.on.wifi=S.on.bt=!S.on.plane;else if((t==='wifi'||t==='bt')&&S.on[t])S.on.plane=false}
+ if(!k)return;if(k.startsWith('on-')){turn2(k.slice(3))}
  else if(k.startsWith('away-'))S.notes=S.notes.filter(i=>i!==+k.slice(5));else act[k]();paint();if(!$('#card').contains(document.activeElement))$('#card').focus({preventScroll:true})});
 $('#card').addEventListener('input',e=>{const k=e.target.dataset.slide;if(k){S[k]=+e.target.value;if(k==='vol'){S.mute=false;const u=S.vol?'sound':'quiet';$('[data-do=mute]').innerHTML=use(u);$('[data-do=mute]').setAttribute('aria-pressed',false);$('#status svg:nth-child(2) use').setAttribute('href','#'+u)}else light();return}
  if(e.target.matches('.nm')){S.box.name=e.target.value.trim()||'Folder';return}
@@ -438,11 +466,11 @@ $$('.recb').forEach(b=>b.onclick=()=>set('rec',!S.rec));
 $('#which').onclick=e=>{const k=e.target.value;if(k){S.folds=S.folds.includes(k)?S.folds.filter(q=>q!==k):[...S.folds,k];S.fold='0';paint();$(`#which [value=${k}]`).focus()}};
 $('#pick').onclick=e=>{const k=e.target.value;if(k){S.w=S.w.includes(k)?S.w.filter(q=>q!==k):[k,...S.w];paint();$(`#pick [value=${k}]`).focus()}};
 $('#glass').onclick=()=>set('glass',S.glass==='1'?'0':'1');
-desk.addEventListener('click',e=>{const f=e.target.closest('.face');if(e.target.closest('.pp')){S.play=!S.play;paintFy();return}{const b=e.target.closest('.keys button');if(b){const w=b.closest('.w,#card,.player'),n=b.getAttribute('aria-label'),had=b===document.activeElement;change(n==='Next song'?1:-1);if(had&&!b.isConnected)$(`.keys [aria-label="${n}"]`,w.isConnected?w:desk)?.focus({preventScroll:true});return}}if(f){withSong=S.play||!wideFy();open=true;S.card='';paintCard();paintFy();if(!e.detail)$('.player .pp',fy).focus({preventScroll:true});return}if(open&&!e.target.closest('.fy .body')){open=false;paintFy()}/* the path is the one at the click: a card draws itself anew while it is told */
+desk.addEventListener('click',e=>{const f=e.target.closest('.face');if(e.target.closest('.pp')){S.play=!S.play;paintFy();return}{const b=e.target.closest('.keys button');if(b){const w=b.closest('.w,#card,.player'),n=b.getAttribute('aria-label'),had=b===document.activeElement;change(n==='Next song'?1:-1);if(had&&!b.isConnected)$(`.keys [aria-label="${n}"]`,w.isConnected?w:desk)?.focus({preventScroll:true});return}}if(f){withSong=S.play||!wideFy();open=true;view='home';S.card='';paintCard();paintFy();if(!e.detail)$('.player .pp',fy).focus({preventScroll:true});return}if(open&&!e.target.closest('.fy .body,.fy .views')){open=false;paintFy()}/* the path is the one at the click: a card draws itself anew while it is told */
  if(S.card&&!e.composedPath().some(q=>q.id==='card'||q.id==='mini'||q.className==='bar'||q.dataset?.card))shutCard(false)});
 /* a mouse only has to point at it; it closes a moment after the pointer has left, not while the timeline is being dragged */
 let hovT=0,hov=false;
-fy.addEventListener('pointerenter',e=>{if(e.pointerType==='touch')return;clearTimeout(hovT);if(open||say||locked||!wideFy()||e.buttons)return;hovT=setTimeout(()=>{withSong=S.play;open=hov=true;S.card='';paintCard();paintFy()},140)});
+fy.addEventListener('pointerenter',e=>{if(e.pointerType==='touch')return;clearTimeout(hovT);if(open||say||locked||!wideFy()||e.buttons)return;hovT=setTimeout(()=>{withSong=S.play;open=hov=true;view='home';S.card='';paintCard();paintFy()},140)});
 const hovOut=()=>{clearTimeout(hovT);if(open&&hov)hovT=setTimeout(()=>{if(fy.matches(':hover'))return;hov=false;if(open)shutFy()},380)};
 fy.addEventListener('pointerleave',e=>{if(!e.buttons)hovOut();else addEventListener('pointerup',hovOut,{once:true})});
 /* the lock screen: the rain, or the paper doors */
@@ -458,7 +486,7 @@ function boot(){const r=$('#rain'),end=()=>{clearTimeout(start);if(!locked)r.cla
 /* the desktop starts as it does today: the rain falls until it is ready, once, when it comes into sight; a click or a key ends it sooner */
 if(!still.matches&&'IntersectionObserver'in window&&desk.getBoundingClientRect().top>innerHeight*.7){const r=$('#rain');r.classList.add('on');
  new IntersectionObserver((e,o)=>{if(e.some(q=>q.intersectionRatio>=.3)){o.disconnect();if(r.classList.contains('on'))boot()}},{threshold:[.3,.6]}).observe(desk)}
-setInterval(()=>{times();if(!new Date().getSeconds())paintWidgets()},1000);
+setInterval(()=>{times();if(!still.matches)meters();if(!new Date().getSeconds())paintWidgets()},1000);
 paint();
 /* One drawing, a whole day. A .day file holds for each point the number of a colour that has a value in twelve lights, the group of lamps that shines there, and
    how much open sky there is. For a place and a time the two nearest lights are mixed; sun and moon go behind the hills, the moon in its real phase. */
