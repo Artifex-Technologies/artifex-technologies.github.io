@@ -203,10 +203,10 @@ def footer(projects, apps):
 
     columns = []
     for title, groups in FOOT_COLUMNS:
-        members = in_order((p for p in projects if p.get("category") in groups and not p.get("soon")), lambda p: p["name"])
-        links = [(p["name"], f'/projects/{p["slug"]}/') for p in members]
+        links = [(p["name"], f'/projects/{p["slug"]}/') for p in projects if p.get("category") in groups and not p.get("soon")]
         if title == "Applications" and apps:
-            links.insert(0, ("All applications", "/applications/"))
+            links.append(("All applications", "/applications/"))
+        links.sort(key=lambda link: link[0].casefold())
         if links:
             columns.append(column(title, links))
     columns.append(column("Artifex", [("About", "/about/"), ("Contact", "/contact/"),
