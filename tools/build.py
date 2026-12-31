@@ -170,11 +170,54 @@ def source(src_dir, rel):
 # ---------- pages ----------
 
 def shell(index_html):
-    """The landing page's header and footer, with its in-page links made absolute."""
+    """The landing page's header, with its in-page links made absolute."""
     head = re.search(r"<header>.*?</header>", index_html, re.S).group(0)
-    foot = re.search(r"<footer>.*?</footer>", index_html, re.S).group(0)
     head = head.replace('href="#', 'href="/#')
-    return head, foot
+    return head
+
+
+# The columns of links in the footer: a title and the landing page's groups that go under it.
+FOOT_COLUMNS = (("Systems", ("Operating systems", "Desktop environment")), ("Applications", ("Applications",)),
+                ("AI and services", ("Local AI", "Services")))
+SOCIAL = ("Facebook", "GitHub", "LinkedIn", "Mastodon", "X")
+
+
+def social_icons():
+    """The links to Artifex's own accounts as icons alone, taken from the tiles on the Contact page (the ones above its
+    first heading), so an address stands in one place."""
+    tiles = (PAGES / "contact.html").read_text().split("<h2>")[0]
+    out = []
+    for name in SOCIAL:
+        m = re.search(rf'<a class="card"( rel="me")? href="([^"]+)"><h3>(<svg.*?</svg>){name}</h3>', tiles)
+        if m is None:
+            sys.exit(f"contact.html: no tile for {name}, which the footer links to")
+        out.append(f'<a{m.group(1) or ""} href="{m.group(2)}" aria-label="{name}" title="{name}">{m.group(3)}</a>')
+    return '<div class="social">' + "".join(out) + '</div>'
+
+
+def footer(projects, apps):
+    """The footer of every page: links to the whole site, where Artifex is, its accounts, and the licenses."""
+    def column(title, links):
+        items = "".join(f'<li><a href="{href}">{esc(text)}</a></li>' for text, href in links)
+        return f'<div><h2>{esc(title)}</h2><ul>{items}</ul></div>'
+
+    columns = []
+    for title, groups in FOOT_COLUMNS:
+        members = in_order((p for p in projects if p.get("category") in groups and not p.get("soon")), lambda p: p["name"])
+        links = [(p["name"], f'/projects/{p["slug"]}/') for p in members]
+        if title == "Applications" and apps:
+            links.insert(0, ("All applications", "/applications/"))
+        if links:
+            columns.append(column(title, links))
+    columns.append(column("Artifex", [("About", "/about/"), ("Contact", "/contact/"),
+                                      ("Sponsor", "https://github.com/sponsors/ChymaeraLabs"), ("Upcoming", "/upcoming/")]))
+    return "\n".join([
+        '<footer><div class="wrap">', '<nav class="sitelinks" aria-label="Footer">', *columns, '</nav>',
+        '<div class="imprint">', '<div><address>Artifex Technologies, Bozeman, MT</address>',
+        '<p>© 2026 Artifex Technologies</p></div>', social_icons(), '</div>',
+        '<p class="legal">Licensed MPL-2.0 unless a repo says otherwise. This page sets no cookies and loads nothing from '
+        'other sites. Font: Atkinson Hyperlegible by the Braille Institute '
+        '(<a href="/fonts/OFL.txt">SIL Open Font License</a>).</p>', '</div></footer>'])
 
 
 def stem(rel):
@@ -519,7 +562,8 @@ def main():
     if len(set(slugs)) != len(slugs):
         sys.exit("a slug is used twice")
     index = (ROOT / "index.html").read_text()
-    head, foot = shell(index)
+    head, foot = shell(index), footer(projects, apps)
+    index = re.sub(r"<footer>.*?</footer>", lambda _: foot, index, count=1, flags=re.S)
     for p in projects:
         if not re.fullmatch(r"[a-z0-9-]+", p["slug"]):
             sys.exit(f"{p['slug']}: slugs are lowercase letters, digits and dashes")
