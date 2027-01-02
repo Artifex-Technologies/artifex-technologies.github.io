@@ -8,7 +8,8 @@ added one at a time. Once any project has a `category`, the landing page's proje
 instead: one heading per category, in the order of CATEGORIES, each project's card under its own.
 
 When tools/apps.toml exists, this also writes applications/index.html (the apps that come with Labyrinth OS, and ours
-in Agora) and puts a wide card to it at the top of the Applications group.
+in Agora) and puts a wide card to it at the top of the Applications group. An app in Agora without a page of its own has
+its icon or picture in applications/img/.
 
 Each tools/pages/<slug>.html (a title line, a description line, then the body's HTML) becomes <slug>/index.html with the
 landing page's header and footer: pages written by hand, such as About and Contact. When <slug>/<slug>.css, <slug>/<slug>.js
@@ -103,7 +104,8 @@ def to_webp(src, out, width, quality):
     elif t == "magick":
         run(["magick", src, "-strip", "-resize", f"{w}x", "-quality", str(quality), out])
     elif t == "vips":
-        run(["vips", "thumbnail", src, f"{out}[Q={quality},strip]", str(w), "--size", "down"])
+        # (without a height the picture would have to fit a square that wide)
+        run(["vips", "thumbnail", src, f"{out}[Q={quality},strip]", str(w), "--height", "100000", "--size", "down"])
     else:
         run(["ffmpeg", "-loglevel", "error", "-y", "-i", src, "-vf", f"scale={w}:-1", "-c:v", "libwebp",
              "-quality", str(quality), "-map_metadata", "-1", out])
@@ -255,6 +257,53 @@ def build_images(p, src_dir, force):
                 shutil.copyfile(src, dest)
             else:
                 png_icon(src, dest)
+    for f in out.iterdir():
+        if f.name not in keep:
+            f.unlink()
+    if not keep:
+        out.rmdir()
+
+
+def tile_icon(src, out, credit):
+    """One of Liki's glyphs (24 units wide, one color) on the dark tile the projects' own icons have."""
+    m = re.search(r"<svg[^>]*>(.*)</svg>", src.read_text(), re.S)
+    if not m:
+        sys.exit(f"{src}: not an SVG")
+    glyph = re.sub(r' fill="currentColor"', "", m.group(1)).strip()
+    note = f"<!-- {credit} -->" if credit else ""
+    out.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 1024 1024">' + note +
+                   '<rect x="40" y="40" width="944" height="944" rx="190" fill="#1b1b22"/>'
+                   f'<g fill="#7c54d6" transform="translate(215.04,215.04) scale(24.7467)">{glyph}</g></svg>\n')
+
+
+def app_image(a):
+    """The file name in applications/img/ of an app without a page."""
+    return anchor(a["name"]) + (".webp" if a.get("shot") else ".svg")
+
+
+def build_app_images(apps, src_dir, force):
+    """applications/img/: the icon or the picture of each app in Agora that has no page of its own."""
+    out = ROOT / "applications" / "img"
+    out.mkdir(parents=True, exist_ok=True)
+    keep = set()
+    for a in apps.get("agora", []):
+        if a.get("slug"):
+            continue
+        if bool(a.get("icon")) == bool(a.get("shot")):
+            sys.exit(f'apps.toml: {a["name"]} needs an icon or a shot, and not both')
+        dest = out / app_image(a)
+        keep.add(dest.name)
+        if dest.exists() and not force:
+            continue
+        if a.get("icon"):
+            own = ROOT / a["icon"] if a["icon"].startswith("tools/") else None
+            tile_icon(own or source(src_dir, a["icon"]), dest, a.get("credit"))
+            continue
+        with tempfile.TemporaryDirectory() as tmp:
+            pic = source(src_dir, a["shot"])
+            if a.get("crop"):
+                pic = cut_window(pic, a["crop"], a.get("radius", CORNER), Path(tmp))
+            to_webp(pic, dest, FULL_W, FULL_Q)
     for f in out.iterdir():
         if f.name not in keep:
             f.unlink()
@@ -432,7 +481,21 @@ def included_card(a):
             f'<h3>{esc(a["name"])}</h3><p>{esc(a["line"])}</p></a>')
 
 
+def plain_card(a):
+    """An app in Agora without a page of its own: a box, not a link, with its icon or its picture."""
+    src = f"/applications/img/{app_image(a)}"
+    tag = f'<span class="tag">{esc(a["tag"])}</span>' if a.get("tag") else ""
+    body = f'<h3>{esc(a["name"])}{tag}</h3><p>{esc(a["line"])}</p>'
+    if a.get("icon"):
+        return f'<div class="card has-ico plain"><img class="ico" src="{src}" width="44" height="44" alt="">{body}</div>'
+    w, h = webp_size(ROOT / src[1:])
+    return (f'<div class="card app plain"><span class="frame"><img src="{src}" width="{w}" height="{h}" loading="lazy" '
+            f'decoding="async" alt="{esc(a["alt"])}"></span>{body}</div>')
+
+
 def agora_card(a, by_slug):
+    if not a.get("slug"):
+        return plain_card(a)
     p = by_slug.get(a["slug"])
     if p is None or p.get("soon"):
         sys.exit(f'apps.toml: {a["slug"]} has no project page in projects.toml')
@@ -444,12 +507,12 @@ def applications(apps, projects, head, foot):
     by_slug = {p["slug"]: p for p in projects}
     # each list in the order of the landing page's groups
     included = in_order(apps.get("included", []), lambda a: a["name"])
-    agora = in_order(apps.get("agora", []), lambda a: by_slug.get(a["slug"], {}).get("name", a["slug"]))
+    agora = in_order(apps.get("agora", []), lambda a: a.get("name") or by_slug.get(a["slug"], {}).get("name", a["slug"]))
     lists = [("included", "Included", apps.get("included_text", ""), [included_card(a) for a in included]),
              ("agora", "Agora (App Store)", apps.get("agora_text", ""), [agora_card(a, by_slug) for a in agora])]
     lists = [l for l in lists if l[3]]
     tabs = len(lists) > 1
-    out = top("applications", "Applications", apps["line"], head)
+    out = top("applications", "Applications", apps["line"], head, extras("applications"))
     out.append('<section class="phead"><div><h1>Applications</h1></div></section>')
     out.append('<div class="apps">')
     if tabs:
@@ -502,7 +565,7 @@ def cards(index_html, projects):
 
 
 def extras(slug):
-    """What a hand-written page brings along in its own folder, for its <head>."""
+    """What a page brings along in its own folder, for its <head>."""
     out = []
     if (ROOT / slug / f"{slug}.css").exists():
         out.append(f'<link rel="stylesheet" href="{asset(f"{slug}/{slug}.css")}">')
@@ -588,7 +651,7 @@ def main():
     (ROOT / "index.html").write_text(versioned(index))
     (ROOT / "404.html").write_text(versioned((ROOT / "404.html").read_text()))
     if apps:
-        (ROOT / "applications").mkdir(exist_ok=True)
+        build_app_images(apps, a.src, a.force)
         (ROOT / "applications" / "index.html").write_text(applications(apps, projects, head, foot))
     pages = [p["slug"] for p in projects if not p.get("soon")]
     soon = [p["slug"] for p in projects if p.get("soon")]

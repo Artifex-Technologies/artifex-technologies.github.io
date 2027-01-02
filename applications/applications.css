@@ -1,0 +1,5 @@
+/* The page /applications/: cards of apps without a page of their own are no links */
+.card.plain{cursor:default}.card.plain:hover{border-color:var(--line)}
+/* beside cards with an icon only, a picture shows its upper part and fades out */
+.card.plain .frame{height:6.5rem;align-items:flex-start;overflow:hidden;-webkit-mask-image:linear-gradient(#000 75%,transparent);mask-image:linear-gradient(#000 75%,transparent)}
+.card.plain .frame img{width:100%;max-width:340px;max-height:none}

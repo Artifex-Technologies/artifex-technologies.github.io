@@ -20,6 +20,10 @@ images are committed as built; GitHub Pages serves them as they are.
 
 Only the projects in the data file are built, so a new entry changes nothing else.
 
+The Applications page comes from `tools/apps.toml`. An app in Agora without a page of its own (a game, a plugin for the top bar) gets
+a card there that isn't a link, with its icon or a picture of the app itself from `applications/img/`; `applications/applications.css`
+is the style of those cards.
+
 A page written by hand (About, Contact) is `tools/pages/<slug>.html`: its title on the first line, its description
 for search engines (not shown on the page) on the second, then the body's HTML. The build gives it the landing
 page's header and footer at `/<slug>/`.

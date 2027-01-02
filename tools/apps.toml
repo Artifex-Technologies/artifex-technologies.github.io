@@ -9,13 +9,25 @@
 # at = "notes-1"                    # that picture's slide on the page, which the card links to
 # page = "saga"                     # optional; the project whose page it is (default: yggdrasil)
 #
-# [[agora]]                         # one of our public apps in Agora's catalogue; it needs a project page
+# [[agora]]                         # one of our public apps in Agora's catalog, with a project page
 # slug = "daedalus-cad"             # its slug in projects.toml (name and icon come from there)
 # line = "One plain line."
 # tag = "preview"                   # optional
+#
+# [[agora]]                         # one without a page of its own: a card that is not a link
+# name = "Timer"                    # its name in Agora's catalog
+# line = "One plain line."
+# icon = "Yggdrasil/packages/liki/share/brand-icons/native/timer.svg"   # its glyph, for build.py --src; put on the dark tile
+# credit = "From Lucide, ..."        # optional; whose glyph it is, kept in the file
+# tag = "preview"                   # optional
+#                                   # (or one of this repository: tools/icons/agents.svg)
+#                                   # or, in place of the icon, a picture of the app itself:
+# shot = "Yggdrasil/assets/screenshots/agents.png"
+# crop = [1572, 36, 340, 372]       # optional, and radius; as in projects.toml
+# alt = "What the picture shows"
 
 line = "The apps that come with Labyrinth OS, and ours in Agora, its app store."
-agora_text = "Our own apps in Agora, Labyrinth OS's app store, ready to install in a click. Agora also offers apps from others, such as Krita, Steam and the Proton apps."
+agora_text = "Apps, games, and top-bar plugins by Artifex Technologies in Agora, Labyrinth OS's app store, ready to install in a click. Agora also offers apps from others, such as Krita, Steam, and the Proton apps."
 included_text = "Every Labyrinth OS install comes with these. Each opens its screenshots."
 
 [[included]]
@@ -88,3 +100,44 @@ line = "A security watcher, with or without Sarina."
 slug = "kairos"
 line = "More frames in your games."
 tag = "preview"
+
+[[agora]]
+name = "2048"
+line = "Slide and merge tiles to reach 2048."
+icon = "Yggdrasil/packages/liki/share/brand-icons/native/2048.svg"
+
+[[agora]]
+name = "Agents"
+line = "AI agents and Claude's limits in the top bar."
+icon = "tools/icons/agents.svg"
+
+[[agora]]
+name = "Boreas"
+line = "Weather and the northern lights."
+icon = "Yggdrasil/packages/liki/share/brand-icons/native/boreas.svg"
+
+[[agora]]
+name = "Controller support"
+line = "Battery, lights, and alerts for game controllers."
+icon = "Yggdrasil/packages/liki/share/symbolic/input-gaming-symbolic.svg"
+credit = "From Lucide, copyright Lucide Contributors, ISC License: https://lucide.dev/license"
+
+[[agora]]
+name = "Health Mode"
+line = "Breaks for your eyes and body, with a countdown in the top bar."
+icon = "Yggdrasil/packages/liki/share/brand-icons/native/health.svg"
+
+[[agora]]
+name = "Sudoku"
+line = "Classic puzzles and a survival challenge."
+icon = "Yggdrasil/packages/liki/share/brand-icons/native/sudoku.svg"
+
+[[agora]]
+name = "Timer"
+line = "Countdowns in the top bar."
+icon = "Yggdrasil/packages/liki/share/brand-icons/native/timer.svg"
+
+[[agora]]
+name = "Weather"
+line = "Forecast and rain alerts in the top bar."
+icon = "Yggdrasil/packages/liki/share/brand-icons/native/weather.svg"
