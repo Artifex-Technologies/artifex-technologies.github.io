@@ -295,12 +295,16 @@ canvas{display:block;flex:none}
 .rec3 button,.pane .all>button{display:flex;width:100%;min-height:40px;align-items:center;gap:12px;padding:0 9px;border-radius:9px;text-align:left}
 .rec3 svg,.pane .all>button>svg{width:26px;height:26px;flex:none}.rec3 span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rec3 small{font-size:12.5px;opacity:.74}
 /* its style Folders */
-.pane.start.slim{width:300px;overflow:visible}.slim .pg{margin-top:4px}
+.pane.start.slim{width:300px;overflow:visible}.slim .pg{margin-top:4px}.simple .pg{margin-top:8px}
 .rows button{display:flex;width:100%;min-height:32px;align-items:center;gap:12px;padding:0 8px;border-radius:9px;text-align:left}.rows button>svg:first-child{width:24px;height:24px;flex:none}.rows span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rows button>.i{width:15px;height:15px;opacity:.7}.rows :is(button:hover,[aria-expanded=true]){background:var(--ct)}.rows .in{padding-left:30px}.rows :focus-visible{outline-offset:-3px}
 .bin{fill:var(--strong)}.who{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--strong);color:var(--onstrong);font-size:13px;flex:none}.slim .foot2{padding-left:12px}
 .pane.start .side{position:absolute;left:calc(100% + 6px);top:0;width:236px;height:auto;padding:7px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--cl) transparent}.pane.start .side.flip{left:auto;right:calc(100% + 6px)}
-@media(pointer:coarse){.rows button{min-height:44px}}
+/* its style Simple: pins and list scroll by themselves */
+.pane.start.simple{width:500px;--ch:80px;--ic:34px}.simple .box{height:600px}.simple :is(.pins,.rows){overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--cl) transparent;margin:0 -8px;padding:0 4px}
+.simple .pins{flex:none;height:calc(2*var(--ch))}.simple.low .pins{height:var(--ch)}.simple .rows{flex:1 1 0;min-height:0;margin-bottom:6px}.simple .rows button{min-height:36px}.simple .foot2{margin-top:auto}
+.me{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 12px 0 8px;border-radius:10px}.me:hover{background:var(--ct)}.me:focus-visible{outline-offset:-3px}
+@media(pointer:coarse){.pane .rows button{min-height:44px}}
 /* the app drawer: a card over the dock, or all the room between bar and dock on the softened wallpaper */
 .pane.drawer{z-index:4;max-width:none}
 .drawer .box{position:relative;padding:12px 12px 0;display:flex;flex-direction:column;gap:8px;border-radius:20px}
